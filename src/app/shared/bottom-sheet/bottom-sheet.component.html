@@ -1,0 +1,25 @@
+<section
+  class="sheet"
+  [class.sheet--dragging]="dragging()"
+  role="region"
+  aria-label="Panel de incidencias"
+  [style.height.px]="fullH()"
+  [style.transform]="'translateY(' + offset() + 'px)'"
+  (transitionend)="onTransitionEnd($event)"
+>
+  <div class="sheet__header" #header>
+    <button
+      type="button"
+      class="sheet__grabber"
+      aria-label="Cambiar altura del panel"
+      [attr.aria-expanded]="snap() !== 'peek'"
+      (click)="cycle()"
+    >
+      <span></span>
+    </button>
+    <ng-content select="[sheetPeek]"></ng-content>
+  </div>
+  <div class="sheet__body" [class.sheet__body--hidden]="snap() === 'peek'">
+    <ng-content select="[sheetBody]"></ng-content>
+  </div>
+</section>

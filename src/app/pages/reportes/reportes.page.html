@@ -1,0 +1,78 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reportes</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <!-- debounce: espera 300 ms sin teclear antes de filtrar (evita consultas de red innecesarias al conectar la API) -->
+    <ion-searchbar
+      placeholder="Buscar por dirección o folio"
+      [value]="store.query()"
+      [debounce]="300"
+      (ionInput)="onSearch($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingIcon="arrow-down-outline" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <gr-category-chips></gr-category-chips>
+
+  <div class="status-filter">
+    <ion-segment aria-label="Filtrar por estado" [value]="segment()" (ionChange)="onSegment($event)">
+      <ion-segment-button value="todos"><ion-label>Todos</ion-label></ion-segment-button>
+      <ion-segment-button value="pendiente"><ion-label>Pendientes</ion-label></ion-segment-button>
+      <ion-segment-button value="en_revision"><ion-label>En revisión</ion-label></ion-segment-button>
+      <ion-segment-button value="resuelto"><ion-label>Resueltos</ion-label></ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <p class="gr-overline summary">
+    <span class="gr-mono">{{ store.withDistance().length }}</span> incidencias · por cercanía
+  </p>
+
+  @if (store.loading()) {
+  <ion-list>
+    @for (n of placeholders; track n) {
+    <ion-item>
+      <ion-thumbnail slot="start"><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
+      <div class="row-skeleton">
+        <ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 45%"></ion-skeleton-text>
+      </div>
+    </ion-item>
+    }
+  </ion-list>
+  } @else if (store.withDistance().length === 0) {
+  <div class="gr-empty">
+    <ion-icon class="gr-empty__icon" name="document-text-outline"></ion-icon>
+    <h2 class="gr-empty__title">Sin incidencias para este filtro</h2>
+    <p class="gr-empty__text">Prueba con otra categoría o cambia el texto de búsqueda.</p>
+    <ion-button class="gr-empty__action" fill="outline" (click)="store.clearFilters()">Ver todas</ion-button>
+  </div>
+  } @else {
+  <ion-list>
+    @for (r of store.visible(); track r.id) {
+    <ion-item-sliding #sliding>
+      <gr-report-row [report]="r" (pick)="open(r.id)"></gr-report-row>
+      <ion-item-options side="end">
+        <ion-item-option color="dark" [expandable]="false" (click)="edit(r.id, sliding)">
+          <ion-icon slot="top" name="create-outline" aria-hidden="true"></ion-icon>
+          Editar
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="confirmRemove(r, sliding)">
+          <ion-icon slot="top" name="trash-outline" aria-hidden="true"></ion-icon>
+          Eliminar
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    }
+  </ion-list>
+  }
+
+  <ion-infinite-scroll [disabled]="!store.hasMore()" (ionInfinite)="onInfinite($event)">
+    <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando más…"></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

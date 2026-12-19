@@ -1,0 +1,261 @@
+:host {
+  display: block;
+}
+
+.qr {
+  display: flex;
+  flex-direction: column;
+}
+
+.qr-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gr-space-5);
+  padding: var(--gr-space-2) var(--gr-page-pad) 0;
+}
+
+.qr-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gr-space-2);
+}
+
+.qr-section__head .gr-meta {
+  display: inline;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---- Evidencia ---- */
+.qr-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--gr-space-4);
+}
+
+.qr-photo__thumb {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border: var(--gr-border);
+  border-radius: var(--gr-radius-md);
+}
+
+.qr-photo__thumb--busy {
+  display: grid;
+  place-items: center;
+  background: var(--gr-surface-2);
+}
+
+.qr-photo__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-photo__badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: var(--gr-border-thin);
+  border-radius: 50%;
+  background: var(--gr-sync-ok);
+  color: var(--gr-ink);
+
+  ion-icon {
+    font-size: 14px;
+  }
+}
+
+.qr-photo__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qr-photo__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gr-ink);
+}
+
+.qr-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gr-space-1);
+  margin-top: var(--gr-space-2);
+}
+
+.qr-photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gr-space-1);
+  box-sizing: border-box;
+  width: 100%;
+  height: 120px;
+  border: var(--gr-border-dashed);
+  border-radius: var(--gr-radius-md);
+  background: var(--gr-surface-2);
+  color: var(--gr-ink);
+  font: inherit;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 28px;
+  }
+}
+
+.qr-photo-empty__title {
+  font-weight: 700;
+}
+
+.qr-gallery-link {
+  align-self: flex-start;
+}
+
+.qr-photo-alert {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gr-space-1);
+  padding: var(--gr-space-3) var(--gr-space-4);
+  border-left: 4px solid var(--gr-sync-pending);
+}
+
+.qr-photo-alert__title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--gr-ink);
+}
+
+.qr-photo-alert__btn {
+  margin-top: var(--gr-space-2);
+}
+
+.qr-warn {
+  color: var(--ion-color-danger);
+}
+
+/* ---- Ubicación ---- */
+.qr-location {
+  display: flex;
+  align-items: center;
+  gap: var(--gr-space-3);
+}
+
+.qr-location__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gr-surface-2);
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.qr-location__spinner {
+  width: 20px;
+  height: 20px;
+}
+
+.qr-location__sk {
+  width: 60%;
+  height: 18px;
+  margin: 0 0 var(--gr-space-1);
+}
+
+.qr-location__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.qr-location__coords {
+  margin: 0;
+  font-size: 15px;
+}
+
+.qr-location__btn {
+  flex: none;
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---- Categoría ---- */
+.qr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ion-color-danger);
+}
+
+/* ---- Más detalles ---- */
+.qr-more {
+  align-self: flex-start;
+  --padding-start: 0;
+}
+
+.qr-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gr-space-3);
+}
+
+/* ---- Pie fijo ---- */
+.qr-footer {
+  position: sticky;
+  bottom: 0;
+  /* por encima de ion-input/ion-textarea, que Ionic eleva con z-index: 2 */
+  z-index: 10;
+  margin-top: var(--gr-space-5);
+  padding: var(--gr-space-3) var(--gr-page-pad) calc(var(--gr-space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--gr-hairline);
+  background: var(--gr-canvas);
+}
+
+.qr-spinner {
+  width: 20px;
+  height: 20px;
+}
+
+.qr-offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gr-space-2);
+  margin-top: var(--gr-space-2);
+  text-align: center;
+}
+
+.qr-photo-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gr-space-2);
+  margin-top: var(--gr-space-2);
+}

@@ -1,9 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
+  // Identificador único del paquete (Android applicationId / iOS bundle id).
+  appId: 'cl.georeporte.app',
   appName: 'GeoReporte',
-  webDir: 'www'
+  webDir: 'www',
 };
 
 export default config;

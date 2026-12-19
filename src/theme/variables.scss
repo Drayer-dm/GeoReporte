@@ -1,2 +1,318 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+/* =============================================================================
+ * GeoReporte · Sistema de diseño (tokens)
+ * -----------------------------------------------------------------------------
+ * Fuente única de verdad visual. Todo componente consume estas variables:
+ * ningún archivo de página debe escribir colores, sombras ni radios a mano.
+ *
+ * Estética: neo-brutalismo contenido (regla 85/15).
+ *   85 % — limpieza utilitaria tipo cartografía: lienzo mate, mucho aire,
+ *          listas internas limpias con separadores finos.
+ *   15 % — acento brutalista SOLO en elementos que flotan sobre el mapa:
+ *          contorno sólido carbón + sombra dura sin difuminar.
+ *
+ * Organización:
+ *   1. Primitivos de marca (color, tipo, espacio, forma, movimiento)
+ *   2. Tokens semánticos (categorías, estados de reporte, sincronización)
+ *   3. Mapeo a las variables de Ionic (--ion-*)
+ *   4. Colores personalizados de Ionic (color="bache" | ...)
+ * ========================================================================== */
+
+@use 'sass:list';
+
+:root {
+  /* ---------------------------------------------------------------------------
+   * 1. PRIMITIVOS
+   * ------------------------------------------------------------------------ */
+
+  /* Superficies — blanco cálido mate: evita el encandilamiento al sol. */
+  --gr-canvas: #f7f6f2; /* lienzo principal */
+  --gr-canvas-rgb: 247, 246, 242;
+  --gr-surface-2: #eceae3; /* inputs, chips inactivos, fondos de miniatura */
+  --gr-surface-2-rgb: 236, 234, 227;
+  --gr-surface-3: #e2dfd6; /* estado presionado de superficies secundarias */
+
+  /* Tinta — texto principal y TODOS los contornos. */
+  --gr-ink: #141619;
+  --gr-ink-rgb: 20, 22, 25;
+  --gr-ink-2: #525760; /* metadatos y texto secundario (6,7:1 sobre lienzo) */
+  --gr-ink-3: #8a8f98; /* solo deshabilitado / decorativo, nunca texto útil */
+  --gr-hairline: rgba(20, 22, 25, 0.12); /* separadores dentro de listas */
+
+  /* Acento único — naranjo obra pública. Solo CTA, envío y foco activo.
+   * El texto sobre naranjo es SIEMPRE tinta (5,9:1); el blanco no llega a AA. */
+  --gr-accent: #ff5a1f;
+  --gr-accent-rgb: 255, 90, 31;
+  --gr-accent-pressed: #e04f1b;
+  --gr-accent-tint: #ffe6dc; /* halo de foco y fondos de acento muy suaves */
+
+  /* Mapa — color de respaldo mientras cargan las teselas o sin conexión. */
+  --gr-map-bg: #e9e7e1;
+
+  /* Tipografía */
+  --gr-font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --gr-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --gr-weight-medium: 500; /* texto corriente */
+  --gr-weight-bold: 700; /* títulos, botones, chips activos */
+
+  /* Escala tipográfica (≈ 1,2 tercera menor, redondeada a píxel par/impar útil) */
+  --gr-text-xs: 12px; /* badges, overlines */
+  --gr-text-sm: 13px; /* metadatos, chips, etiquetas de pestaña */
+  --gr-text-md: 15px; /* cuerpo */
+  --gr-text-lg: 17px; /* título de fila, título de toolbar */
+  --gr-text-xl: 21px; /* título de ficha / hoja */
+  --gr-text-2xl: 28px; /* título de pantalla */
+  --gr-leading-tight: 1.2;
+  --gr-leading-normal: 1.45;
+
+  /* Espaciado — retícula base 4 px (ritmo). */
+  --gr-space-1: 4px;
+  --gr-space-2: 8px;
+  --gr-space-3: 12px;
+  --gr-space-4: 16px;
+  --gr-space-5: 20px;
+  --gr-space-6: 24px;
+  --gr-space-8: 32px;
+  --gr-space-10: 40px;
+
+  /* Radios — equilibrados: ni 0 px hostil ni burbuja. */
+  --gr-radius-xs: 6px; /* skeletons, marcas pequeñas */
+  --gr-radius-sm: 10px; /* miniaturas, inputs */
+  --gr-radius-md: 12px; /* tarjetas, botones */
+  --gr-radius-lg: 14px; /* hoja inferior, FAB, alertas */
+  --gr-radius-pill: 9999px; /* búsqueda, chips, badges */
+
+  /* Contornos — solo en flotantes sobre el mapa y tarjetas principales. */
+  --gr-stroke: 2px;
+  --gr-stroke-thin: 1.5px;
+  --gr-border: var(--gr-stroke) solid var(--gr-ink);
+  --gr-border-thin: var(--gr-stroke-thin) solid var(--gr-ink);
+  --gr-border-dashed: var(--gr-stroke-thin) dashed var(--gr-ink); /* = no sincronizado */
+
+  /* Sombras duras — desplazamiento sólido, cero difuminado. */
+  --gr-shadow-sm: 2px 2px 0 0 var(--gr-ink); /* controles medianos, chips activos */
+  --gr-shadow-lg: 3px 3px 0 0 var(--gr-ink); /* SOLO FAB «Reportar» y «Enviar reporte» */
+  --gr-shadow-none: 0 0 0 0 var(--gr-ink); /* mismo color: la transición no parpadea */
+  --gr-press-offset: 2px; /* hundimiento físico al pulsar */
+
+  /* Foco visible accesible (teclado / lector) con el acento. */
+  --gr-focus-ring: 0 0 0 3px var(--gr-accent-tint), 0 0 0 5px var(--gr-accent);
+
+  /* Movimiento */
+  --gr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gr-dur-fast: 90ms; /* pulsación */
+  --gr-dur: 180ms; /* cambios de estado */
+  --gr-dur-slow: 280ms; /* hoja inferior */
+
+  /* Layout y ergonomía (uso a una mano) */
+  --gr-touch-min: 44px; /* área táctil mínima */
+  --gr-tabbar-h: 56px;
+  --gr-edge: 12px; /* margen de flotantes respecto al borde */
+  --gr-page-pad: 16px; /* margen interior de pantallas */
+
+  /* Mapa y capas flotantes (map-first) */
+  --gr-sheet-peek: 120px; /* altura de la hoja inferior colapsada */
+  --gr-float-h: 52px; /* cápsula de búsqueda */
+  --gr-ctrl-size: 44px; /* botones laterales del mapa */
+  --gr-fab-h: 56px; /* botón «Reportar» */
+  --gr-z-map: 0;
+  --gr-z-float: 10;
+  --gr-z-sheet: 20;
+  --gr-z-fab: 30;
+
+  /* ---------------------------------------------------------------------------
+   * 2. TOKENS SEMÁNTICOS
+   * ------------------------------------------------------------------------ */
+
+  /* Categorías de incidencia — color de pin + color del icono encima. */
+  --gr-cat-bache: #b91c1c; /* rojo alerta vial */
+  --gr-cat-bache-rgb: 185, 28, 28;
+  --gr-cat-bache-on: #ffffff;
+  --gr-cat-luminaria: #f5c518; /* amarillo señal */
+  --gr-cat-luminaria-rgb: 245, 197, 24;
+  --gr-cat-luminaria-on: #141619; /* el amarillo exige tinta */
+  --gr-cat-basural: #2e7d32; /* verde residuo */
+  --gr-cat-basural-rgb: 46, 125, 50;
+  --gr-cat-basural-on: #ffffff;
+  --gr-cat-senaletica: #334155; /* grafito técnico */
+  --gr-cat-senaletica-rgb: 51, 65, 85;
+  --gr-cat-senaletica-on: #ffffff;
+  --gr-cat-fuga: #0284c7; /* azul tubería */
+  --gr-cat-fuga-rgb: 2, 132, 199;
+  --gr-cat-fuga-on: #ffffff;
+  --gr-pin-stroke: var(--gr-stroke-thin) solid var(--gr-ink);
+
+  /* Sincronización — discretos, nunca alarmistas. */
+  --gr-sync-ok: #16a34a;
+  --gr-sync-pending: #d97706;
+  --gr-sync-error: #dc2626;
+
+  /* Estado del reporte (ciclo municipal) — se distingue por icono + texto +
+   * tinte suave, nunca solo por color. Todos los pares superan 4,5:1. */
+  --gr-status-pendiente-bg: var(--gr-surface-2);
+  --gr-status-pendiente-fg: var(--gr-ink);
+  --gr-status-en-revision-bg: #fdeedd;
+  --gr-status-en-revision-fg: #8a3a0c;
+  --gr-status-resuelto-bg: #dcf2e3;
+  --gr-status-resuelto-fg: #14532d;
+  --gr-status-error-bg: #fde7e7;
+  --gr-status-error-fg: #991b1b;
+
+  /* ---------------------------------------------------------------------------
+   * 3. MAPEO A IONIC
+   * ------------------------------------------------------------------------ */
+
+  --ion-font-family: var(--gr-font-sans);
+  --ion-background-color: var(--gr-canvas);
+  --ion-background-color-rgb: var(--gr-canvas-rgb);
+  --ion-text-color: var(--gr-ink);
+  --ion-text-color-rgb: var(--gr-ink-rgb);
+  --ion-border-color: var(--gr-hairline);
+  --ion-placeholder-color: var(--gr-ink-2);
+  --ion-backdrop-color: var(--gr-ink);
+  --ion-backdrop-opacity: 0.32;
+  --ion-overlay-background-color: var(--gr-canvas);
+  --ion-item-background: transparent;
+  --ion-card-background: var(--gr-canvas);
+  --ion-toolbar-background: var(--gr-canvas);
+  --ion-toolbar-color: var(--gr-ink);
+  --ion-toolbar-border-color: var(--gr-hairline);
+  --ion-tab-bar-background: var(--gr-canvas);
+  --ion-tab-bar-border-color: var(--gr-hairline);
+  --ion-tab-bar-color: var(--gr-ink-2);
+  --ion-tab-bar-color-selected: var(--gr-ink);
+
+  /* Escala de grises cálida (mezcla lienzo → tinta) para los componentes
+   * internos de Ionic que la usan: bordes, placeholders, skeletons, etc. */
+  --ion-background-color-step-50: #ecebe7;
+  --ion-background-color-step-100: #e0e0dc;
+  --ion-background-color-step-150: #d5d4d1;
+  --ion-background-color-step-200: #cac9c7;
+  --ion-background-color-step-250: #bebebc;
+  --ion-background-color-step-300: #b3b3b1;
+  --ion-background-color-step-350: #a8a8a6;
+  --ion-background-color-step-400: #9c9c9b;
+  --ion-background-color-step-450: #919190;
+  --ion-background-color-step-500: #868686;
+  --ion-background-color-step-550: #7a7b7b;
+  --ion-background-color-step-600: #6f7070;
+  --ion-background-color-step-650: #636465;
+  --ion-background-color-step-700: #58595a;
+  --ion-background-color-step-750: #4d4e4f;
+  --ion-background-color-step-800: #414344;
+  --ion-background-color-step-850: #36383a;
+  --ion-background-color-step-900: #2b2c2f;
+  --ion-background-color-step-950: #1f2124;
+  --ion-text-color-step-50: #1f2124;
+  --ion-text-color-step-100: #2b2c2f;
+  --ion-text-color-step-150: #36383a;
+  --ion-text-color-step-200: #414344;
+  --ion-text-color-step-250: #4d4e4f;
+  --ion-text-color-step-300: #58595a;
+  --ion-text-color-step-350: #636465;
+  --ion-text-color-step-400: #6f7070;
+  --ion-text-color-step-450: #7a7b7b;
+  --ion-text-color-step-500: #868686;
+  --ion-text-color-step-550: #919190;
+  --ion-text-color-step-600: #9c9c9b;
+  --ion-text-color-step-650: #a8a8a6;
+  --ion-text-color-step-700: #b3b3b1;
+  --ion-text-color-step-750: #bebebc;
+  --ion-text-color-step-800: #cac9c7;
+  --ion-text-color-step-850: #d5d4d1;
+  --ion-text-color-step-900: #e0e0dc;
+  --ion-text-color-step-950: #ecebe7;
+
+  /* Paleta Ionic — sin ningún azul ni morado por defecto.
+   * primary   = acento naranjo (texto tinta)
+   * secondary = tinta (acciones neutras)
+   * tertiary  = grafito
+   * success / warning / danger = estados de sincronización
+   * dark / medium / light = tinta / tinta-2 / superficie-2 */
+  --ion-color-primary: #ff5a1f;
+  --ion-color-primary-rgb: 255, 90, 31;
+  --ion-color-primary-contrast: #141619;
+  --ion-color-primary-contrast-rgb: 20, 22, 25;
+  --ion-color-primary-shade: #e04f1b;
+  --ion-color-primary-tint: #ff6b35;
+
+  --ion-color-secondary: #141619;
+  --ion-color-secondary-rgb: 20, 22, 25;
+  --ion-color-secondary-contrast: #f7f6f2;
+  --ion-color-secondary-contrast-rgb: 247, 246, 242;
+  --ion-color-secondary-shade: #121316;
+  --ion-color-secondary-tint: #2c2d30;
+
+  --ion-color-tertiary: #334155;
+  --ion-color-tertiary-rgb: 51, 65, 85;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #2d394b;
+  --ion-color-tertiary-tint: #475466;
+
+  --ion-color-success: #16a34a;
+  --ion-color-success-rgb: 22, 163, 74;
+  --ion-color-success-contrast: #141619;
+  --ion-color-success-contrast-rgb: 20, 22, 25;
+  --ion-color-success-shade: #138f41;
+  --ion-color-success-tint: #2dac5c;
+
+  --ion-color-warning: #d97706;
+  --ion-color-warning-rgb: 217, 119, 6;
+  --ion-color-warning-contrast: #141619;
+  --ion-color-warning-contrast-rgb: 20, 22, 25;
+  --ion-color-warning-shade: #bf6905;
+  --ion-color-warning-tint: #dd851f;
+
+  /* danger es más oscuro que el punto de error (--gr-sync-error) porque se usa
+   * como TEXTO de acciones destructivas y mensajes: #c62828 = 5,2:1 sobre lienzo. */
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ae2323;
+  --ion-color-danger-tint: #cc3e3e;
+
+  --ion-color-dark: #141619;
+  --ion-color-dark-rgb: 20, 22, 25;
+  --ion-color-dark-contrast: #f7f6f2;
+  --ion-color-dark-contrast-rgb: 247, 246, 242;
+  --ion-color-dark-shade: #121316;
+  --ion-color-dark-tint: #2c2d30;
+
+  --ion-color-medium: #525760;
+  --ion-color-medium-rgb: 82, 87, 96;
+  --ion-color-medium-contrast: #f7f6f2;
+  --ion-color-medium-contrast-rgb: 247, 246, 242;
+  --ion-color-medium-shade: #484d54;
+  --ion-color-medium-tint: #636870;
+
+  --ion-color-light: #eceae3;
+  --ion-color-light-rgb: 236, 234, 227;
+  --ion-color-light-contrast: #141619;
+  --ion-color-light-contrast-rgb: 20, 22, 25;
+  --ion-color-light-shade: #d0cec8;
+  --ion-color-light-tint: #eeece6;
+}
+
+/* -----------------------------------------------------------------------------
+ * 4. COLORES PERSONALIZADOS DE IONIC POR CATEGORÍA
+ *    Permiten <ion-chip color="bache">, <ion-badge color="fuga">, etc.
+ * -------------------------------------------------------------------------- */
+$gr-categories: (
+  'bache': (#b91c1c, '185, 28, 28', #ffffff, '255, 255, 255', #a31919, #c03333),
+  'luminaria': (#f5c518, '245, 197, 24', #141619, '20, 22, 25', #d8ad15, #f6cb2f),
+  'basural': (#2e7d32, '46, 125, 50', #ffffff, '255, 255, 255', #296e2c, #438a47),
+  'senaletica': (#334155, '51, 65, 85', #ffffff, '255, 255, 255', #2d394b, #475466),
+  'fuga': (#0284c7, '2, 132, 199', #ffffff, '255, 255, 255', #0274af, #1b90cd),
+);
+
+@each $name, $c in $gr-categories {
+  .ion-color-#{$name} {
+    --ion-color-base: #{list.nth($c, 1)};
+    --ion-color-base-rgb: #{list.nth($c, 2)};
+    --ion-color-contrast: #{list.nth($c, 3)};
+    --ion-color-contrast-rgb: #{list.nth($c, 4)};
+    --ion-color-shade: #{list.nth($c, 5)};
+    --ion-color-tint: #{list.nth($c, 6)};
+  }
+}

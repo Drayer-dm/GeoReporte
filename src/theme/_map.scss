@@ -1,0 +1,372 @@
+/* =============================================================================
+ * GeoReporte · Mapa (Leaflet)
+ * -----------------------------------------------------------------------------
+ * Los marcadores son L.divIcon: Leaflet los inserta fuera de la vista de
+ * Angular, por eso su estilo es global. La cartografía se apaga (mate,
+ * desaturada) para que los pines sean los únicos protagonistas.
+ *
+ * Jerarquía de marcadores:
+ *   pin normal      → color de categoría + contorno fino 1,5 px
+ *   pin en cola     → + punto ámbar (no sincronizado)
+ *   pin resuelto    → más pequeño y atenuado (ya atendido)
+ *   grupo           → cápsula lienzo + contorno 2 px + sombra dura (control)
+ *   pin elegido     → más grande, contorno 2 px + sombra dura + cola
+ *   tu ubicación    → único punto naranjo (acento = foco activo)
+ *
+ * Teselas: OpenStreetMap estándar (sin API key); ver core/map/tile-layers.ts.
+ * ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+ * Contenedor y cartografía
+ * -------------------------------------------------------------------------- */
+.gr-map {
+  position: absolute;
+  inset: 0;
+  z-index: var(--gr-z-map);
+  background: var(--gr-map-bg);
+}
+
+.gr-map.leaflet-container {
+  background: var(--gr-map-bg);
+  font-family: var(--gr-font-sans);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Capa clara: OSM llevado a gris cálido, aclarado y con menos contraste.
+   El mapa queda como lienzo de fondo y los pines son lo único con color. */
+.gr-map--light .leaflet-tile-pane {
+  filter: grayscale(1) sepia(0.12) brightness(1.12) contrast(0.62);
+}
+
+/* Capa calles: conserva algo de color para orientarse, sin competir con pines. */
+.gr-map--streets .leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.03) contrast(0.92);
+}
+
+/* Atribución obligatoria de OSM/CARTO: discreta pero legible. */
+.gr-map .leaflet-control-attribution {
+  margin: 0 0 var(--gr-space-2) var(--gr-edge);
+  padding: 2px var(--gr-space-2);
+  border-radius: var(--gr-radius-pill);
+  background: rgba(var(--gr-canvas-rgb), 0.88);
+  color: var(--gr-ink-2);
+  font-size: 10px;
+  line-height: 1.5;
+
+  a {
+    color: var(--gr-ink-2);
+    text-decoration-thickness: 1px;
+    text-decoration-color: currentColor;
+  }
+}
+
+.gr-map .leaflet-bottom {
+  transition: bottom var(--gr-dur-slow) var(--gr-ease);
+}
+
+/* Host de los divIcon: sin la caja blanca por defecto de Leaflet. */
+.gr-pin-host {
+  background: none;
+  border: 0;
+}
+
+/* -----------------------------------------------------------------------------
+ * Pin de incidencia
+ * -------------------------------------------------------------------------- */
+.gr-pin {
+  --pin: var(--gr-ink-3);
+  --pin-on: var(--gr-canvas);
+
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pin);
+  color: var(--pin-on);
+  border: var(--gr-pin-stroke);
+  transition: transform var(--gr-dur) var(--gr-ease);
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+/* Borrador (reporte en curso): sin categoría es un pin lienzo con «+»; al
+ * elegir categoría toma su color. Va antes de las categorías para que estas
+ * lo sobrescriban. Contorno discontinuo = aún no existe / no sincronizado. */
+.gr-pin--draft {
+  --pin: var(--gr-canvas);
+  --pin-on: var(--gr-ink);
+
+  .gr-pin__head {
+    border-style: dashed;
+  }
+}
+
+@keyframes gr-draft-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.leaflet-marker-icon:active .gr-pin:not(.gr-pin--selected) {
+  transform: scale(0.92);
+}
+
+.gr-pin--bache {
+  --pin: var(--gr-cat-bache);
+  --pin-on: var(--gr-cat-bache-on);
+}
+.gr-pin--luminaria {
+  --pin: var(--gr-cat-luminaria);
+  --pin-on: var(--gr-cat-luminaria-on);
+}
+.gr-pin--basural {
+  --pin: var(--gr-cat-basural);
+  --pin-on: var(--gr-cat-basural-on);
+}
+.gr-pin--senaletica {
+  --pin: var(--gr-cat-senaletica);
+  --pin-on: var(--gr-cat-senaletica-on);
+}
+.gr-pin--fuga {
+  --pin: var(--gr-cat-fuga);
+  --pin-on: var(--gr-cat-fuga-on);
+}
+
+/* No sincronizado: el mismo punto ámbar que en listas y tarjetas. */
+.gr-pin--pending::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gr-sync-pending);
+  border: var(--gr-pin-stroke);
+}
+
+/* Resuelto: sigue visible para dar contexto, pero baja en la jerarquía. */
+.gr-pin--resolved {
+  opacity: 0.55;
+  transform: scale(0.82);
+}
+
+/* -----------------------------------------------------------------------------
+ * Pin seleccionado — cabeza grande + cola que apunta al punto exacto
+ * -------------------------------------------------------------------------- */
+.gr-pin--selected {
+  display: block;
+  width: 44px;
+  height: 54px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+  transform: none;
+  transform-origin: 50% 100%;
+  animation: gr-pin-pop var(--gr-dur) var(--gr-ease);
+
+  /* cola: rombo bajo la cabeza, con el contorno solo en sus lados visibles */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    z-index: 0;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    background: var(--pin);
+    border-right: var(--gr-border);
+    border-bottom: var(--gr-border);
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+.gr-pin__head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pin);
+  color: var(--pin-on);
+  border: var(--gr-border);
+  box-shadow: var(--gr-shadow-sm);
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.gr-pin--selected.gr-pin--pending::after {
+  top: -1px;
+  right: -1px;
+  width: 13px;
+  height: 13px;
+}
+
+/* el borrador "respira" para indicar que el reporte aún está en curso
+   (doble clase: gana a la animación de .gr-pin--selected) */
+.gr-pin--selected.gr-pin--draft {
+  animation:
+    gr-pin-pop var(--gr-dur) var(--gr-ease),
+    gr-draft-bob 1.8s ease-in-out var(--gr-dur) infinite;
+}
+
+@keyframes gr-pin-pop {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Grupo de pines — cuenta en mono + qué categorías contiene
+ * -------------------------------------------------------------------------- */
+.gr-cluster {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--gr-canvas);
+  color: var(--gr-ink);
+  border: var(--gr-border);
+  box-shadow: var(--gr-shadow-sm);
+  transition: transform var(--gr-dur-fast) var(--gr-ease);
+}
+
+.leaflet-marker-icon:active .gr-cluster {
+  transform: translate(var(--gr-press-offset), var(--gr-press-offset));
+  box-shadow: var(--gr-shadow-none);
+}
+
+.gr-cluster__count {
+  font-family: var(--gr-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: var(--gr-weight-bold);
+  line-height: 1;
+}
+
+.gr-cluster__cats {
+  display: flex;
+  gap: 2px;
+}
+
+.gr-cluster__dot {
+  --dot: var(--gr-ink-3);
+
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+  border: 1px solid var(--gr-ink);
+}
+
+.gr-cluster__dot--bache {
+  --dot: var(--gr-cat-bache);
+}
+.gr-cluster__dot--luminaria {
+  --dot: var(--gr-cat-luminaria);
+}
+.gr-cluster__dot--basural {
+  --dot: var(--gr-cat-basural);
+}
+.gr-cluster__dot--senaletica {
+  --dot: var(--gr-cat-senaletica);
+}
+.gr-cluster__dot--fuga {
+  --dot: var(--gr-cat-fuga);
+}
+
+/* -----------------------------------------------------------------------------
+ * Tu ubicación — el único elemento naranjo del mapa
+ * -------------------------------------------------------------------------- */
+.gr-user-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+
+  &::before {
+    content: '';
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--gr-accent);
+    border: var(--gr-border);
+    box-shadow: 0 0 0 3px var(--gr-canvas);
+  }
+}
+
+.gr-user-dot__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(var(--gr-accent-rgb), 0.28);
+  animation: gr-pulse 2.4s var(--gr-ease) infinite;
+}
+
+@keyframes gr-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* círculo de precisión GPS (path SVG de L.circle) */
+.gr-accuracy {
+  fill: var(--gr-accent);
+  fill-opacity: 0.07;
+  stroke: var(--gr-accent-pressed);
+  stroke-opacity: 0.45;
+  stroke-width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-pin--selected,
+  .gr-pin--selected.gr-pin--draft {
+    animation: none;
+  }
+
+  .gr-user-dot__pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+}

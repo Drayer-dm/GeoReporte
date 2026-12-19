@@ -1,0 +1,192 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/mapa" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Guía visual</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="guide">
+    <section>
+      <h2 class="gr-overline">Color</h2>
+      <div class="swatches">
+        @for (s of swatches(); track s.token) {
+        <div class="swatch">
+          <span class="swatch__chip" [style.background]="'var(' + s.token + ')'"></span>
+          <span class="gr-meta">{{ s.token }}</span>
+          <span class="gr-mono gr-meta">{{ s.hex }}</span>
+        </div>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Tipografía</h2>
+      @for (t of typeScale; track t.cls) {
+      <p [class]="t.cls">{{ t.label }}</p>
+      }
+      <p class="gr-mono">GR-0428 · -33.43780, -70.65040 · 120 m</p>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Botones</h2>
+      <div class="stack">
+        <ion-button>Primario</ion-button>
+        <ion-button class="gr-cta" expand="block">Enviar reporte</ion-button>
+        <ion-button fill="outline">Secundario</ion-button>
+        <ion-button fill="clear">Terciario</ion-button>
+        <ion-button color="danger" fill="outline">Destructivo</ion-button>
+        <ion-button [disabled]="true">Deshabilitado</ion-button>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Chips</h2>
+      <div class="wrap">
+        <ion-chip>Inactivo</ion-chip>
+        <ion-chip class="gr-chip--active">Activo</ion-chip>
+        @for (c of categories; track c) {
+        <ion-chip [color]="categoryMeta[c].ionColor">
+          <ion-icon [name]="categoryMeta[c].icon"></ion-icon>
+          {{ categoryMeta[c].chipLabel }}
+        </ion-chip>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Estados</h2>
+      <div class="wrap">
+        @for (s of statuses; track s) {
+        <ion-badge class="gr-badge" [class]="'gr-badge ' + statusMeta[s].cssClass">
+          <ion-icon [name]="statusMeta[s].icon"></ion-icon>
+          {{ statusMeta[s].label }}
+        </ion-badge>
+        }
+        <ion-badge class="gr-badge gr-badge--cola"><ion-icon name="cloud-upload-outline"></ion-icon>En cola</ion-badge>
+        <ion-badge class="gr-badge gr-badge--error"><ion-icon name="alert-circle-outline"></ion-icon>Error</ion-badge>
+      </div>
+      <div class="wrap">
+        @for (s of syncs; track s) {
+        <span class="dot-row">
+          <span class="gr-dot" [class]="syncMeta[s].cssClass"></span>
+          <span class="gr-meta">{{ syncMeta[s].label }}</span>
+        </span>
+        }
+        <span class="dot-row">
+          <span class="gr-dot gr-dot--neutral"></span>
+          <span class="gr-meta">Neutro</span>
+        </span>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Lista</h2>
+      <ion-list>
+        @for (r of samples; track r.id) {
+        <ion-item detail="true">
+          <ion-thumbnail slot="start">
+            <div class="gr-photo-ph"><ion-icon [name]="categoryMeta[r.category].icon"></ion-icon></div>
+          </ion-thumbnail>
+          <div class="row-body">
+            <span class="gr-headline">{{ r.title }}</span>
+            <span class="dot-row">
+              <span class="gr-cat" [class]="'gr-cat ' + categoryMeta[r.category].cssClass">
+                {{ categoryMeta[r.category].chipLabel }}
+              </span>
+              <span class="gr-mono gr-meta">{{ formatDistance(120) }}</span>
+            </span>
+          </div>
+          <ion-badge slot="end" class="gr-badge" [class]="'gr-badge ' + statusMeta[r.status].cssClass">
+            <ion-icon [name]="statusMeta[r.status].icon"></ion-icon>
+            {{ statusMeta[r.status].label }}
+          </ion-badge>
+        </ion-item>
+        }
+      </ion-list>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Tarjetas</h2>
+      <div class="stack">
+        <article class="gr-card">
+          <h3 class="gr-headline">Tarjeta normal</h3>
+          <p class="gr-meta">Reporte sincronizado</p>
+        </article>
+        <article class="gr-card gr-card--pending">
+          <h3 class="gr-headline">Tarjeta pendiente</h3>
+          <p class="gr-meta">Borde discontinuo: aún no sincronizado</p>
+        </article>
+        <article class="gr-card">
+          <h3 class="gr-headline">Tarjeta con error</h3>
+          <ion-badge class="gr-badge gr-badge--error"><ion-icon name="refresh-outline"></ion-icon>Reintentar</ion-badge>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Formulario</h2>
+      <div class="stack">
+        <ion-input labelPlacement="stacked" label="Dirección" value="Calle Bandera 345"></ion-input>
+        <ion-input
+          class="ion-invalid ion-touched"
+          labelPlacement="stacked"
+          label="Título"
+          errorText="El título es obligatorio"
+        ></ion-input>
+        <ion-textarea labelPlacement="stacked" label="Descripción" [rows]="3"></ion-textarea>
+        <ion-select
+          labelPlacement="stacked"
+          label="Categoría"
+          placeholder="Elige una categoría"
+          toggleIcon="chevron-down-outline"
+        >
+          @for (c of categories; track c) {
+          <ion-select-option [value]="c">{{ categoryMeta[c].label }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Feedback</h2>
+      <div class="wrap">
+        <ion-button fill="outline" (click)="toastOpen.set(true)">Mostrar aviso</ion-button>
+        <ion-button color="danger" fill="outline" (click)="alertOpen.set(true)">Mostrar alerta</ion-button>
+      </div>
+      <ion-toast
+        [isOpen]="toastOpen()"
+        message="Reporte enviado"
+        icon="checkmark-circle-outline"
+        cssClass="gr-toast--ok"
+        [duration]="2500"
+        (didDismiss)="toastOpen.set(false)"
+      ></ion-toast>
+      <ion-alert
+        [isOpen]="alertOpen()"
+        header="¿Eliminar reporte?"
+        message="Esta acción no se puede deshacer."
+        [buttons]="alertButtons"
+        (didDismiss)="alertOpen.set(false)"
+      ></ion-alert>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Carga</h2>
+      <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="width: 55%"></ion-skeleton-text>
+    </section>
+
+    <section>
+      <h2 class="gr-overline">Estado vacío</h2>
+      <div class="gr-empty">
+        <ion-icon class="gr-empty__icon" name="document-text-outline"></ion-icon>
+        <h3 class="gr-empty__title">Sin incidencias para este filtro</h3>
+        <p class="gr-empty__text">Prueba con otra categoría.</p>
+        <ion-button class="gr-empty__action" fill="outline">Ver todas</ion-button>
+      </div>
+    </section>
+  </div>
+</ion-content>

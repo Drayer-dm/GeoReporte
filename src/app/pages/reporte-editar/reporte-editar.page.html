@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button aria-label="Volver" [disabled]="busy()" (click)="back()">
+        <ion-icon slot="icon-only" name="arrow-back-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>
+      Editar @if (report(); as r) {
+      <span class="gr-mono">#{{ r.folio }}</span>
+      }
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (report(); as r) {
+  <gr-quick-report [editing]="r" (saved)="onSaved()"></gr-quick-report>
+  } @else {
+  <div class="gr-empty">
+    <ion-icon class="gr-empty__icon" name="alert-circle-outline"></ion-icon>
+    <h2 class="gr-empty__title">No encontramos este reporte</h2>
+    <p class="gr-empty__text">Puede que haya sido eliminado o que el enlace sea incorrecto.</p>
+  </div>
+  }
+</ion-content>

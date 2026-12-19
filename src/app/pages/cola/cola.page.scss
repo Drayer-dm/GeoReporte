@@ -1,0 +1,89 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gr-space-2);
+  padding: var(--gr-space-4) var(--gr-page-pad);
+}
+
+.summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gr-space-2);
+}
+
+.summary__count {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary__state,
+.card__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gr-space-2);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gr-space-3);
+  padding: 0 var(--gr-page-pad) var(--gr-space-4);
+}
+
+.card {
+  position: relative;
+}
+
+.card__link {
+  color: inherit;
+  text-decoration: none;
+
+  /* área táctil: toda la tarjeta */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--gr-radius-md);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      box-shadow: var(--gr-focus-ring);
+    }
+  }
+}
+
+/* el botón queda por encima del enlace estirado */
+.card__retry {
+  position: relative;
+  z-index: 1;
+}
+
+.card__hint {
+  margin-top: var(--gr-space-2);
+}
+
+.card__top,
+.card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gr-space-2);
+}
+
+.card__bottom {
+  margin-top: var(--gr-space-3);
+}
+
+.card__photo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-top: var(--gr-space-2);
+  border: var(--gr-border);
+  border-radius: var(--gr-radius-md);
+  object-fit: cover;
+}

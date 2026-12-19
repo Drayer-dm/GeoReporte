@@ -1,0 +1,97 @@
+<article class="detail">
+  <figure class="detail__photo">
+    @if (report().photoUrl) {
+      <img
+        referrerpolicy="no-referrer"
+        [src]="report().photoUrl"
+        [alt]="'Evidencia: ' + report().title"
+        loading="lazy"
+        decoding="async"
+      />
+    } @else {
+      <div class="gr-photo-ph">
+        <span class="detail__ph-label">
+          <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+          Sin fotografía
+        </span>
+      </div>
+    }
+  </figure>
+
+  <header class="detail__head">
+    <h2 class="gr-title">{{ report().title }}</h2>
+    <div class="detail__tags">
+      <span class="gr-cat" [class]="category().cssClass">{{ category().label }}</span>
+      <ion-badge class="gr-badge" [class]="status().cssClass">
+        <ion-icon [name]="status().icon" aria-hidden="true"></ion-icon>
+        {{ status().label }}
+      </ion-badge>
+    </div>
+  </header>
+
+  @if (report().sync === 'pendiente') {
+    <div class="detail__sync gr-card gr-card--pending" role="status">
+      <span class="gr-dot gr-dot--pending"></span>
+      <p class="gr-meta">Guardado en el teléfono. Se enviará solo al recuperar la conexión.</p>
+    </div>
+  } @else if (report().sync === 'error') {
+    <div class="detail__sync gr-card" role="alert">
+      <span class="gr-dot gr-dot--error"></span>
+      <p class="gr-meta">No se pudo enviar este reporte.</p>
+      <ion-button size="small" fill="outline" [disabled]="retrying()" (click)="retry.emit()">
+        @if (retrying()) {
+          <ion-spinner slot="start" name="crescent"></ion-spinner>
+          Reintentando…
+        } @else {
+          <ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>
+          Reintentar
+        }
+      </ion-button>
+    </div>
+  }
+
+  <dl class="detail__facts">
+    <div class="fact">
+      <dt><ion-icon name="location-outline" aria-hidden="true"></ion-icon>Dirección</dt>
+      <dd>{{ report().address }}</dd>
+    </div>
+    <div class="fact">
+      <dt><ion-icon name="navigate-outline" aria-hidden="true"></ion-icon>Coordenadas</dt>
+      <dd>
+        <span class="gr-mono">{{ coords() }}</span>
+        @if (report().accuracyM !== null) {
+          <span class="fact__sub gr-meta"
+            >Precisión ± <span class="gr-mono">{{ report().accuracyM }} m</span></span
+          >
+        } @else {
+          <span class="fact__sub gr-meta">Precisión aprox.</span>
+        }
+      </dd>
+    </div>
+    @if (distance(); as d) {
+      <div class="fact">
+        <dt><ion-icon name="walk-outline" aria-hidden="true"></ion-icon>Distancia</dt>
+        <dd class="gr-mono">{{ d }}</dd>
+      </div>
+    }
+    @if (priority(); as p) {
+      <div class="fact">
+        <dt><ion-icon name="flag-outline" aria-hidden="true"></ion-icon>Prioridad</dt>
+        <dd>{{ p }}</dd>
+      </div>
+    }
+    <div class="fact">
+      <dt><ion-icon name="time-outline" aria-hidden="true"></ion-icon>Reportado</dt>
+      <dd>{{ created() }}</dd>
+    </div>
+  </dl>
+
+  <section class="detail__desc">
+    <h3 class="gr-overline">Descripción</h3>
+    <p class="gr-body">{{ report().description }}</p>
+  </section>
+
+  <div class="detail__actions">
+    <ng-content select="[detailActions]"></ng-content>
+  </div>
+</article>

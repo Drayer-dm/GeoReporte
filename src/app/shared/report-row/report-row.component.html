@@ -1,0 +1,32 @@
+<ion-item button [detail]="false" [lines]="lines()" [attr.aria-label]="ariaLabel()" (click)="pick.emit()">
+  <ion-thumbnail slot="start">
+    @if (report().photoUrl) {
+      <img referrerpolicy="no-referrer" [src]="report().photoUrl" [alt]="report().title" loading="lazy" />
+    } @else {
+      <div class="gr-photo-ph"><ion-icon [name]="category().icon"></ion-icon></div>
+    }
+  </ion-thumbnail>
+  <div class="row-body">
+    <span class="row-title">{{ report().title }}</span>
+    <span class="row-line">
+      <span class="gr-cat" [class]="'gr-cat ' + category().cssClass">{{ category().chipLabel }}</span>
+      <span class="row-sep" aria-hidden="true">·</span>
+      <span class="gr-mono gr-meta">{{ distance() }}</span>
+    </span>
+    <span class="row-line">
+      <ion-badge class="gr-badge" [class]="'gr-badge ' + status().cssClass">
+        <ion-icon [name]="status().icon"></ion-icon>
+        {{ status().label }}
+      </ion-badge>
+      @if (report().sync === 'pendiente') {
+        <span class="gr-dot gr-dot--pending"></span>
+        <span class="gr-meta">En cola</span>
+      } @else if (report().sync === 'error') {
+        <ion-badge class="gr-badge gr-badge--error">
+          <ion-icon name="refresh-outline"></ion-icon>
+          Reintentar
+        </ion-badge>
+      }
+    </span>
+  </div>
+</ion-item>

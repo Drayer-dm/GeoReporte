@@ -1,0 +1,19 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom" id="gr-tabbar">
+    <ion-tab-button tab="mapa" href="/tabs/mapa">
+      <ion-icon name="map-outline"></ion-icon>
+      <ion-label>Mapa</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="reportes" href="/tabs/reportes">
+      <ion-icon name="list-outline"></ion-icon>
+      <ion-label>Reportes</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="cola" href="/tabs/cola">
+      <ion-icon name="cloud-upload-outline"></ion-icon>
+      <ion-label>Cola</ion-label>
+      @if (connectivity.queueCount() > 0) {
+      <ion-badge class="gr-mono">{{ connectivity.queueCount() }}</ion-badge>
+      }
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

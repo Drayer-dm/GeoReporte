@@ -1,0 +1,22 @@
+<div class="chips" role="group" aria-label="Filtrar por categoría">
+  <ion-chip
+    role="button"
+    [class.gr-chip--active]="store.categoryFilter() === 'todas'"
+    [attr.aria-pressed]="store.categoryFilter() === 'todas'"
+    (click)="store.categoryFilter.set('todas')"
+  >
+    Todos
+  </ion-chip>
+  @for (c of categories; track c) {
+    <ion-chip
+      role="button"
+      [color]="meta[c].ionColor"
+      [class.gr-chip--active]="store.categoryFilter() === c"
+      [attr.aria-pressed]="store.categoryFilter() === c"
+      (click)="store.categoryFilter.set(c)"
+    >
+      <ion-icon [name]="meta[c].icon" aria-hidden="true"></ion-icon>
+      {{ meta[c].chipLabel }}
+    </ion-chip>
+  }
+</div>

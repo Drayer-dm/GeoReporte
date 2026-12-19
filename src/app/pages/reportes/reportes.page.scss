@@ -1,0 +1,26 @@
+.row-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gr-space-1);
+  padding: var(--gr-space-2) 0;
+}
+
+.row-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--gr-space-2);
+}
+
+.row-skeleton {
+  flex: 1;
+  padding: var(--gr-space-3) 0;
+}
+
+.status-filter {
+  padding: 0 var(--gr-page-pad);
+  margin-bottom: var(--gr-space-2);
+}
+
+.summary {
+  padding: 0 var(--gr-page-pad);
+}

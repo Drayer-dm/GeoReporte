@@ -8,8 +8,11 @@
 # You can see what browsers were selected by your queries by running:
 #   npx browserslist
 
-Chrome >=107
-Firefox >=106
-Edge >=107
-Safari >=16.1
-iOS >=16.1
+# Alineado con el soporte mínimo de Angular 22 (el starter de Ionic traía
+# versiones anteriores que Angular ya no soporta y generaban un aviso en el build).
+# El WebView de Android se actualiza por la Play Store, así que no excluye equipos reales.
+Chrome >=119
+Firefox >=119
+Edge >=119
+Safari >=17
+iOS >=17

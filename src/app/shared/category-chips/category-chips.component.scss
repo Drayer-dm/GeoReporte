@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+:host(.floating) {
+  background: transparent;
+}
+
+.chips {
+  display: flex;
+  gap: var(--gr-space-2);
+  overflow-x: auto;
+  padding: 4px var(--gr-edge) 8px;
+  scroll-snap-type: x proximity;
+  /* el ajuste respeta el margen: el primer chip no queda pegado al borde */
+  scroll-padding-inline: var(--gr-edge);
+  scrollbar-width: none;
+  background: transparent;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+ion-chip {
+  flex: none;
+  scroll-snap-align: start;
+}

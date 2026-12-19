@@ -74,3 +74,6 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Configuración local de herramientas (Claude Code / launch.json)
+/.claude

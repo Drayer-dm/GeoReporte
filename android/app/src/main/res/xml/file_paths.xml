@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rutas que el FileProvider de la app puede compartir con otras apps.
+     El template de Capacitor exponía la raíz del almacenamiento compartido
+     (external-path "."); se reduce a las carpetas propias de la app.
+     La cámara (API nueva) usa su propio provider y no depende de este archivo. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="app_images" path="Pictures/" />
+    <cache-path name="app_cache_images" path="." />
+</paths>

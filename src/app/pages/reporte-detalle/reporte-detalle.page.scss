@@ -1,0 +1,9 @@
+.detail-page {
+  padding: var(--gr-page-pad) var(--gr-page-pad) var(--gr-space-10);
+}
+
+/* fila propia y de ancho completo dentro de las acciones (flex-wrap) */
+.detail-delete {
+  flex: 1 0 100%;
+  margin-top: var(--gr-space-4);
+}

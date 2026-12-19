@@ -1,0 +1,259 @@
+<ion-content [scrollY]="false">
+  <div
+    class="map-page"
+    [class.map-page--sheet-mid]="sheetSnap() === 'mid'"
+    [class.map-page--sheet-full]="sheetSnap() === 'full'"
+    [class.map-page--drafting]="sheetMode() === 'new'"
+    [style.--gr-sheet-h.px]="sheetH()"
+  >
+    <div
+      #map
+      class="gr-map"
+      [class.gr-map--light]="layer() === 'light'"
+      [class.gr-map--streets]="layer() === 'streets'"
+    ></div>
+
+    <div class="map-top" id="map-top">
+      <div class="search-pill gr-float">
+        <ion-menu-button [autoHide]="false" aria-label="Abrir menú"></ion-menu-button>
+        <ion-icon class="search-pill__icon" name="search-outline" aria-hidden="true"></ion-icon>
+        <input
+          class="search-pill__input"
+          type="search"
+          placeholder="Buscar dirección o folio"
+          aria-label="Buscar dirección o folio"
+          [value]="store.query()"
+          (input)="onQuery($event)"
+        />
+        @if (store.query()) {
+        <button type="button" class="search-pill__btn" aria-label="Limpiar búsqueda" (click)="store.query.set('')">
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+        }
+        <button type="button" id="filters-trigger" class="search-pill__btn search-pill__filters" aria-label="Filtros">
+          <ion-icon name="options-outline" aria-hidden="true"></ion-icon>
+          @if (store.activeFilterCount() > 0) {
+          <span class="map-badge map-badge--accent gr-mono">{{ store.activeFilterCount() }}</span>
+          }
+        </button>
+      </div>
+
+      <gr-category-chips [floating]="true"></gr-category-chips>
+
+      @if (!connectivity.online()) {
+      <div class="offline-pill" role="status">
+        <span class="gr-dot gr-dot--pending"></span>
+        <span>Sin conexión · <span class="gr-mono">{{ connectivity.queueCount() }}</span> en cola</span>
+      </div>
+      }
+    </div>
+
+    <ion-popover trigger="filters-trigger" triggerAction="click" class="filters-popover">
+      <ng-template>
+        <div class="popover-body">
+          <div class="gr-overline popover-title">Filtrar por estado</div>
+          <ion-list lines="none">
+            @for (s of statuses; track s) {
+            <ion-item>
+              <ion-checkbox
+                labelPlacement="end"
+                justify="start"
+                [checked]="store.statusFilter().includes(s)"
+                (ionChange)="toggleStatus(s, $event.detail.checked)"
+              >
+                <span class="status-label">
+                  <ion-icon [name]="statusMeta[s].icon" aria-hidden="true"></ion-icon>
+                  {{ statusMeta[s].label }}
+                </span>
+              </ion-checkbox>
+            </ion-item>
+            }
+          </ion-list>
+          <button type="button" class="popover-clear" (click)="resetStatuses()">Limpiar</button>
+        </div>
+      </ng-template>
+    </ion-popover>
+
+    <div class="map-controls">
+      <button
+        type="button"
+        class="map-ctrl gr-float gr-pressable"
+        [attr.aria-label]="locating() ? 'Buscando tu ubicación' : locationIssue() ? 'Centrar en mi ubicación (sin ubicación)' : 'Centrar en mi ubicación'"
+        [attr.aria-busy]="locating()"
+        (click)="locate()"
+      >
+        @if (locating()) {
+        <ion-spinner name="crescent" class="map-ctrl__spinner" aria-hidden="true"></ion-spinner>
+        } @else {
+        <ion-icon name="locate-outline" aria-hidden="true"></ion-icon>
+        } @if (locationIssue() && !locating()) {
+        <span class="map-badge map-badge--pending gr-mono" aria-hidden="true">!</span>
+        }
+      </button>
+      <button
+        type="button"
+        id="layers-trigger"
+        class="map-ctrl gr-float gr-pressable"
+        aria-label="Cambiar capa del mapa"
+      >
+        <ion-icon name="layers-outline" aria-hidden="true"></ion-icon>
+      </button>
+      <button
+        type="button"
+        class="map-ctrl gr-float gr-pressable"
+        [attr.aria-label]="connLabel()"
+        (click)="goToQueue()"
+      >
+        <ion-icon
+          [name]="connectivity.online() ? 'cloud-done-outline' : 'cloud-offline-outline'"
+          aria-hidden="true"
+        ></ion-icon>
+        @if (connectivity.queueCount() > 0) {
+        <span class="map-badge map-badge--pending gr-mono">{{ connectivity.queueCount() }}</span>
+        }
+      </button>
+    </div>
+
+    <ion-popover #layersPop trigger="layers-trigger" triggerAction="click" class="layers-popover">
+      <ng-template>
+        <ion-radio-group [value]="layer()" (ionChange)="setLayer($event.detail.value); layersPop.dismiss()">
+          <ion-list lines="none">
+            <ion-item><ion-radio value="light" labelPlacement="end" justify="start">Claro</ion-radio></ion-item>
+            <ion-item><ion-radio value="streets" labelPlacement="end" justify="start">Calles</ion-radio></ion-item>
+          </ion-list>
+        </ion-radio-group>
+      </ng-template>
+    </ion-popover>
+
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="report-fab">
+      <ion-fab-button class="gr-fab-extended" aria-label="Reportar incidencia" (click)="report()">
+        <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+        <span>Reportar</span>
+      </ion-fab-button>
+    </ion-fab>
+
+    <gr-bottom-sheet [(snap)]="sheetSnap" [peekHeight]="peekH()" (heightChange)="sheetH.set($event)">
+      <!-- Cabecera siempre visible (peek) -->
+      <div sheetPeek class="peek">
+        @if (sheetMode() === 'new') { @if (sheetSnap() === 'peek') {
+        <div class="peek-bar">
+          <div class="peek-bar__text">
+            <p class="gr-overline">Borrador sin enviar</p>
+            <p class="gr-meta">{{ draftCategory() ? categoryMeta[draftCategory()!].label : 'Sin categoría' }}</p>
+          </div>
+          <ion-button size="small" (click)="sheetSnap.set('full')">Continuar</ion-button>
+        </div>
+        } @else {
+        <div class="peek-bar">
+          <div class="peek-bar__text">
+            <p class="gr-overline">Nuevo reporte</p>
+            <p class="gr-title">¿Qué encontraste?</p>
+          </div>
+          <button type="button" class="peek-close" aria-label="Descartar reporte" (click)="closeDraft()">
+            <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+        } } @else if (store.selected(); as r) { @if (sheetSnap() === 'full') {
+        <div class="peek-bar">
+          <div class="peek-bar__text">
+            <p class="gr-overline">Ficha del reporte</p>
+            <p class="peek-bar__folio gr-mono">#{{ r.folio }}</p>
+          </div>
+          <button type="button" class="peek-close" aria-label="Cerrar ficha" (click)="closeDetail()">
+            <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+        } @else {
+        <div class="peek-row">
+          <gr-report-row [report]="r" [selected]="true" lines="none" (pick)="sheetSnap.set('full')"></gr-report-row>
+        </div>
+        } } @else if (store.loading()) {
+        <div class="peek-summary" aria-busy="true">
+          <ion-skeleton-text [animated]="true" class="sk sk--short"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" class="sk sk--title"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" class="sk sk--line"></ion-skeleton-text>
+        </div>
+        } @else if (store.error()) {
+        <div class="peek-summary peek-summary--empty">
+          <div>
+            <p class="peek-summary__title">Sin datos</p>
+            <p class="gr-meta">{{ store.error() }}</p>
+          </div>
+          <ion-button size="small" fill="outline" (click)="store.load()">Reintentar</ion-button>
+        </div>
+        } @else if (store.filtered().length === 0) {
+        <div class="peek-summary peek-summary--empty">
+          <div>
+            <p class="peek-summary__title">Sin incidencias cerca</p>
+            <p class="gr-meta">Ninguna coincide con este filtro.</p>
+          </div>
+          <ion-button size="small" fill="outline" (click)="store.clearFilters()">Ver todas</ion-button>
+        </div>
+        } @else {
+        <div class="peek-summary">
+          <p class="gr-overline">{{ areaLabel() }}</p>
+          <p class="peek-summary__title">
+            <span class="gr-mono">{{ store.filtered().length }}</span>
+            {{ store.filtered().length === 1 ? 'incidencia' : 'incidencias' }}
+          </p>
+          <p class="peek-summary__sync gr-meta">
+            @if (!connectivity.online()) {
+            <span class="gr-dot gr-dot--pending"></span>
+            Sin conexión · <span class="gr-mono">{{ connectivity.queueCount() }}</span> en cola } @else if
+            (connectivity.queueCount() > 0) {
+            <span class="gr-dot gr-dot--pending"></span>
+            <span class="gr-mono">{{ connectivity.queueCount() }}</span> por enviar } @else {
+            <span class="gr-dot gr-dot--ok"></span>
+            Sincronizado · <span class="gr-mono">{{ lastSyncText() }}</span>
+            }
+          </p>
+        </div>
+        }
+      </div>
+
+      <!-- Cuerpo con scroll propio (medio y expandido) -->
+      <div sheetBody>
+        @if (sheetMode() === 'new') {
+        <gr-quick-report
+          [presetCategory]="presetCategory()"
+          [online]="connectivity.online()"
+          (categoryChange)="draftCategory.set($event)"
+          (saved)="onSaved($event)"
+        ></gr-quick-report>
+        } @else if (sheetSnap() === 'full' && store.selected(); as r) {
+        <gr-report-detail class="sheet-detail" [report]="r" [retrying]="store.isRetrying(r.id)" (retry)="retry(r.id)">
+          <ion-button detailActions fill="outline" [routerLink]="['/reporte', r.id]">
+            <ion-icon slot="start" name="document-text-outline" aria-hidden="true"></ion-icon>
+            Abrir ficha
+          </ion-button>
+          <ion-button detailActions fill="clear" (click)="showOnMap()">
+            <ion-icon slot="start" name="map-outline" aria-hidden="true"></ion-icon>
+            Ver en el mapa
+          </ion-button>
+        </gr-report-detail>
+        } @else if (store.error()) {
+        <div class="gr-empty">
+          <div class="gr-empty__icon"><ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon></div>
+          <p class="gr-empty__title">Sin datos</p>
+          <p class="gr-empty__text">Revisa tu conexión e inténtalo de nuevo</p>
+          <ion-button class="gr-empty__action" fill="outline" (click)="store.load()">Reintentar</ion-button>
+        </div>
+        } @else if (store.filtered().length === 0 && !store.loading()) {
+        <div class="gr-empty">
+          <div class="gr-empty__icon"><ion-icon name="search-outline" aria-hidden="true"></ion-icon></div>
+          <p class="gr-empty__title">Sin incidencias para este filtro</p>
+          <p class="gr-empty__text">Prueba con otra categoría, cambia la búsqueda o aleja el mapa.</p>
+          <ion-button class="gr-empty__action" fill="outline" (click)="store.clearFilters()">Ver todas</ion-button>
+        </div>
+        } @else {
+        <p class="list-head gr-overline">Ordenadas por cercanía</p>
+        <ion-list>
+          @for (r of store.withDistance(); track r.id) {
+          <gr-report-row [report]="r" [selected]="r.id === store.selectedId()" (pick)="openFromList(r)"></gr-report-row>
+          }
+        </ion-list>
+        }
+      </div>
+    </gr-bottom-sheet>
+  </div>
+</ion-content>

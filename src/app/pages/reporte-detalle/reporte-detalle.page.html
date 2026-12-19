@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/reportes" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="gr-mono">{{ report() ? '#' + report()!.folio : 'Reporte' }}</ion-title>
+    @if (report()) {
+    <ion-buttons slot="end">
+      <ion-button fill="clear" aria-label="Editar reporte" (click)="edit()">
+        <ion-icon slot="icon-only" name="create-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (report(); as r) {
+  <gr-report-detail class="detail-page" [report]="r" [retrying]="store.isRetrying(r.id)" (retry)="retry(r.id)">
+    <ion-button detailActions fill="outline" (click)="changeStatus(r)">
+      <ion-icon slot="start" name="swap-vertical-outline" aria-hidden="true"></ion-icon>
+      Cambiar estado
+    </ion-button>
+    <ion-button detailActions fill="outline" (click)="edit()">
+      <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
+      Editar
+    </ion-button>
+    <ion-button detailActions fill="clear" (click)="showOnMap(r.id)">
+      <ion-icon slot="start" name="map-outline" aria-hidden="true"></ion-icon>
+      Ver en el mapa
+    </ion-button>
+    <ion-button
+      detailActions
+      class="detail-delete"
+      fill="outline"
+      color="danger"
+      expand="block"
+      (click)="confirmRemove(r)"
+    >
+      <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+      Eliminar reporte
+    </ion-button>
+  </gr-report-detail>
+  } @else {
+  <div class="gr-empty">
+    <ion-icon class="gr-empty__icon" name="alert-circle-outline"></ion-icon>
+    <h2 class="gr-empty__title">No encontramos este reporte</h2>
+    <p class="gr-empty__text">Puede que haya sido eliminado o que el enlace sea incorrecto.</p>
+  </div>
+  }
+</ion-content>

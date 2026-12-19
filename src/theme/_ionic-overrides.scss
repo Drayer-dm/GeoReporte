@@ -1,0 +1,1099 @@
+/* =============================================================================
+ * GeoReporte · Personalización global de componentes Ionic
+ * -----------------------------------------------------------------------------
+ * Reemplaza el aspecto por defecto de Ionic (toolbar con sombra, card gris,
+ * botones con ripple, colores primarios como texto) por el sistema propio.
+ * Se apoya en las variables CSS públicas de cada componente; solo cuando un
+ * componente no expone variable se usan sus ::part o clases internas
+ * (componentes "scoped").
+ *
+ * Regla de oro: el naranjo NUNCA es color de texto (2,9:1 sobre el lienzo).
+ * ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+ * Base
+ * -------------------------------------------------------------------------- */
+:root {
+  /* iconos lineales a ~2 px de trazo cuando miden 24 px (ionicons usa 512 u) */
+  --ionicon-stroke-width: 42px;
+}
+
+html,
+body {
+  font-family: var(--gr-font-sans);
+  font-weight: var(--gr-weight-medium);
+  color: var(--gr-ink);
+  background: var(--gr-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b {
+  font-weight: var(--gr-weight-bold);
+}
+
+::selection {
+  background: var(--gr-accent-tint);
+  color: var(--gr-ink);
+}
+
+a {
+  color: var(--gr-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--gr-accent);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gr-accent-pressed);
+  outline-offset: 2px;
+}
+
+ion-content {
+  --background: var(--gr-canvas);
+  --color: var(--gr-ink);
+}
+
+ion-spinner {
+  color: var(--gr-ink);
+}
+
+ion-note {
+  color: var(--gr-ink-2);
+  font-size: var(--gr-text-sm);
+}
+
+/* -----------------------------------------------------------------------------
+ * Header / Toolbar — delgado, color lienzo, sin sombra ni azul
+ * -------------------------------------------------------------------------- */
+ion-header,
+ion-header.header-md {
+  box-shadow: none;
+}
+
+ion-header.header-md::after {
+  display: none;
+}
+
+ion-toolbar {
+  --background: var(--gr-canvas);
+  --color: var(--gr-ink);
+  --border-width: 0;
+  --min-height: 56px;
+  --padding-start: var(--gr-space-1);
+  --padding-end: var(--gr-space-2);
+}
+
+/* hilo inferior solo en la última barra del header */
+ion-header ion-toolbar:last-of-type {
+  --border-width: 0 0 1px 0;
+  --border-color: var(--gr-hairline);
+}
+
+ion-title {
+  font-size: var(--gr-text-lg);
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: -0.01em;
+}
+
+ion-back-button,
+ion-menu-button {
+  --color: var(--gr-ink);
+  --border-radius: var(--gr-radius-pill);
+  --background-hover: var(--gr-ink);
+  --background-hover-opacity: 0.06;
+  --background-focused: var(--gr-accent);
+  --background-focused-opacity: 0.16;
+  --icon-font-size: 22px;
+  min-width: var(--gr-touch-min);
+  min-height: var(--gr-touch-min);
+}
+
+ion-buttons ion-button {
+  --border-radius: var(--gr-radius-pill);
+  --padding-start: 10px;
+  --padding-end: 10px;
+  min-height: var(--gr-touch-min);
+}
+
+/* -----------------------------------------------------------------------------
+ * Botones
+ *   solid (por defecto)   → primario naranjo, contorno + sombra 2 px
+ *   .gr-cta               → confirmar envío, sombra 3 px, más alto
+ *   fill="outline"        → secundario, contorno tinta
+ *   fill="clear"          → terciario, texto tinta
+ *   color="danger"        → destructivo
+ * -------------------------------------------------------------------------- */
+ion-button {
+  --border-radius: var(--gr-radius-md);
+  --box-shadow: none;
+  --padding-start: var(--gr-space-5);
+  --padding-end: var(--gr-space-5);
+  --transition:
+    background-color var(--gr-dur) var(--gr-ease), color var(--gr-dur) var(--gr-ease);
+
+  height: 48px;
+  margin: 0;
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-md);
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: 0;
+  text-transform: none;
+  transition:
+    transform var(--gr-dur-fast) var(--gr-ease),
+    opacity var(--gr-dur) var(--gr-ease);
+
+  &.button-small {
+    height: 36px;
+    font-size: var(--gr-text-sm);
+    --padding-start: var(--gr-space-3);
+    --padding-end: var(--gr-space-3);
+  }
+
+  &.button-large {
+    height: 56px;
+    font-size: var(--gr-text-lg);
+  }
+
+  &.button-disabled,
+  &.button-solid.button-disabled {
+    --box-shadow: none;
+    opacity: 0.45;
+    transform: none;
+  }
+}
+
+/* los botones dentro de toolbars conservan su tamaño compacto */
+ion-buttons ion-button,
+ion-toolbar ion-button {
+  height: auto;
+}
+
+ion-button.button-solid {
+  --border-width: var(--gr-stroke);
+  --border-style: solid;
+  --border-color: var(--gr-ink);
+  --box-shadow: var(--gr-shadow-sm);
+  --background-activated: var(--gr-ink);
+  --background-activated-opacity: 0.08;
+  --background-hover: var(--gr-ink);
+  --background-hover-opacity: 0.06;
+  --background-focused: var(--gr-ink);
+  --background-focused-opacity: 0.1;
+
+  &:active:not(.button-disabled),
+  &.ion-activated {
+    transform: translate(var(--gr-press-offset), var(--gr-press-offset));
+    --box-shadow: var(--gr-shadow-none);
+  }
+}
+
+/* Confirmar envío: la acción más importante del flujo de reporte. */
+ion-button.gr-cta {
+  --box-shadow: var(--gr-shadow-lg);
+  height: 56px;
+  font-size: var(--gr-text-lg);
+
+  &:active:not(.button-disabled),
+  &.ion-activated {
+    transform: translate(3px, 3px);
+    --box-shadow: var(--gr-shadow-none);
+  }
+}
+
+ion-button.button-outline {
+  --border-width: var(--gr-stroke);
+  --border-style: solid;
+  --border-color: var(--gr-ink);
+  --color: var(--gr-ink);
+  --background: var(--gr-canvas);
+  --background-activated: var(--gr-ink);
+  --background-activated-opacity: 0.08;
+  --background-hover: var(--gr-ink);
+  --background-hover-opacity: 0.04;
+  --background-focused: var(--gr-accent);
+  --background-focused-opacity: 0.14;
+}
+
+ion-button.button-clear {
+  --color: var(--gr-ink);
+  --background-activated: var(--gr-ink);
+  --background-activated-opacity: 0.08;
+  --background-hover: var(--gr-ink);
+  --background-hover-opacity: 0.04;
+  --background-focused: var(--gr-accent);
+  --background-focused-opacity: 0.14;
+  text-decoration: none;
+}
+
+/* -----------------------------------------------------------------------------
+ * FAB — base del botón flotante principal (el «Reportar» se compone en Mapa)
+ * -------------------------------------------------------------------------- */
+ion-fab-button {
+  --background: var(--gr-accent);
+  --background-activated: var(--gr-accent-pressed);
+  --background-activated-opacity: 1;
+  --background-hover: var(--gr-accent-pressed);
+  --background-hover-opacity: 1;
+  --background-focused: var(--gr-accent-pressed);
+  --background-focused-opacity: 1;
+  --color: var(--gr-ink);
+  --border-width: var(--gr-stroke);
+  --border-style: solid;
+  --border-color: var(--gr-ink);
+  --border-radius: var(--gr-radius-lg);
+  --box-shadow: var(--gr-shadow-lg);
+  transition: transform var(--gr-dur-fast) var(--gr-ease);
+
+  &:active,
+  &.ion-activated {
+    transform: translate(3px, 3px);
+    --box-shadow: var(--gr-shadow-none);
+  }
+}
+
+/* FAB extendido (icono + texto): el «Reportar» del mapa. Ionic no trae esta
+ * variante; se amplía el ion-fab-button manteniendo su semántica y accesibilidad. */
+ion-fab-button.gr-fab-extended {
+  --padding-start: 18px;
+  --padding-end: 22px;
+  /* ancho explícito: el botón interno de Ionic usa contain: strict y su
+     contenido va en posición absoluta, así que no crece con el texto */
+  width: 148px;
+  height: var(--gr-fab-h);
+  font-family: var(--gr-font-sans);
+  font-size: 16px;
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+
+  ion-icon {
+    margin-inline-end: var(--gr-space-2);
+    font-size: 22px;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Chips
+ *   por defecto       → inactivo: superficie secundaria + contorno fino
+ *   .gr-chip--active  → activo: tinta + sombra dura + hundimiento al pulsar
+ *   color="bache"...  → el icono inicial se vuelve una moneda del color del pin
+ * -------------------------------------------------------------------------- */
+ion-chip {
+  --background: var(--gr-surface-2);
+  --color: var(--gr-ink);
+
+  position: relative;
+  flex: none; /* en filas deslizables, nunca se encogen ni cortan su texto */
+  box-sizing: border-box;
+  height: 38px;
+  margin: 0;
+  padding: 0 14px;
+  border: var(--gr-border-thin);
+  border-radius: var(--gr-radius-pill);
+  background: var(--gr-surface-2);
+  color: var(--gr-ink);
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition:
+    transform var(--gr-dur-fast) var(--gr-ease),
+    box-shadow var(--gr-dur-fast) var(--gr-ease),
+    background-color var(--gr-dur) var(--gr-ease),
+    color var(--gr-dur) var(--gr-ease);
+
+  /* área táctil de 46 px aunque el chip visual mida 38 px */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px -2px;
+  }
+
+  ion-icon {
+    margin: 0 6px 0 -4px;
+    font-size: 18px;
+    color: currentColor;
+  }
+
+  ion-label {
+    margin: 0;
+  }
+}
+
+ion-chip.ion-color {
+  background: var(--gr-surface-2);
+  color: var(--gr-ink);
+
+  > ion-icon:first-child {
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    margin-inline-start: -6px;
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--ion-color-base);
+    color: var(--ion-color-contrast);
+    border: var(--gr-pin-stroke);
+  }
+}
+
+ion-chip.gr-chip--active,
+ion-chip.ion-color.gr-chip--active {
+  background: var(--gr-ink);
+  color: var(--gr-canvas);
+  box-shadow: var(--gr-shadow-sm);
+
+  &:active {
+    transform: translate(var(--gr-press-offset), var(--gr-press-offset));
+    box-shadow: var(--gr-shadow-none);
+  }
+}
+
+/* Chips grandes de formulario (elegir categoría): 48 px de alto, muy por
+ * encima del mínimo táctil de 44 px, pensados para el pulgar en terreno. */
+ion-chip.gr-chip--lg {
+  height: 48px;
+  padding: 0 var(--gr-space-4) 0 var(--gr-space-3);
+  font-size: var(--gr-text-md);
+
+  &::before {
+    inset: -2px;
+  }
+}
+
+ion-chip.ion-color.gr-chip--lg > ion-icon:first-child {
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -4px;
+  margin-inline-end: var(--gr-space-2);
+  padding: 5px;
+}
+
+ion-chip:focus-visible {
+  outline: 2px solid var(--gr-accent-pressed);
+  outline-offset: 3px;
+}
+
+/* -----------------------------------------------------------------------------
+ * Badges numéricos (contadores). Las cápsulas de estado usan .gr-badge.
+ * -------------------------------------------------------------------------- */
+ion-badge:not(.gr-badge) {
+  --background: var(--gr-ink);
+  --color: var(--gr-canvas);
+  --padding-start: 6px;
+  --padding-end: 6px;
+  --padding-top: 3px;
+  --padding-bottom: 3px;
+  min-width: 20px;
+  border-radius: var(--gr-radius-pill);
+  font-family: var(--gr-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--gr-text-xs);
+  font-weight: var(--gr-weight-bold);
+}
+
+/* -----------------------------------------------------------------------------
+ * Componentes "scoped" (sin Shadow DOM): searchbar, input, textarea y alert.
+ * Ionic los estiliza con clases .sc-ion-*-md de especificidad (0,2,0); aquí se
+ * repiten esas mismas clases para ganar sin recurrir a !important.
+ * Requiere el modo md, fijado en main.ts con provideIonicAngular({ mode: 'md' }).
+ * -------------------------------------------------------------------------- */
+
+/* Searchbar — cápsula sobre superficie secundaria, foco con el acento */
+ion-searchbar.sc-ion-searchbar-md-h {
+  --background: var(--gr-surface-2);
+  --border-radius: var(--gr-radius-pill);
+  --box-shadow: none;
+  --color: var(--gr-ink);
+  --icon-color: var(--gr-ink);
+  --clear-button-color: var(--gr-ink-2);
+  --placeholder-color: var(--gr-ink-2);
+  --placeholder-opacity: 1;
+  --placeholder-font-weight: var(--gr-weight-medium);
+  padding-inline: var(--gr-page-pad);
+
+  .searchbar-input.sc-ion-searchbar-md {
+    font-size: var(--gr-text-md);
+    font-weight: var(--gr-weight-medium);
+    transition: box-shadow var(--gr-dur) var(--gr-ease);
+  }
+}
+
+ion-searchbar.searchbar-has-focus.sc-ion-searchbar-md-h {
+  --box-shadow: 0 0 0 2px var(--gr-accent-pressed), 0 0 0 5px var(--gr-accent-tint);
+}
+
+/* -----------------------------------------------------------------------------
+ * Listas e items — limpias: sin cajas, solo separadores finos
+ * -------------------------------------------------------------------------- */
+ion-list,
+ion-list.list-md {
+  padding-top: 0;
+  padding-bottom: 0;
+  background: transparent;
+}
+
+ion-list-header {
+  --color: var(--gr-ink-2);
+  min-height: 40px;
+  padding-inline-start: var(--gr-page-pad);
+  font-size: var(--gr-text-xs);
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+ion-item {
+  --background: transparent;
+  --background-hover: var(--gr-ink);
+  --background-hover-opacity: 0.04;
+  --background-activated: var(--gr-ink);
+  --background-activated-opacity: 0.06;
+  --background-focused: var(--gr-accent);
+  --background-focused-opacity: 0.12;
+  --border-color: var(--gr-hairline);
+  --color: var(--gr-ink);
+  --padding-start: var(--gr-page-pad);
+  --inner-padding-end: var(--gr-page-pad);
+  --min-height: 56px;
+  --detail-icon-color: var(--gr-ink-2);
+  --detail-icon-opacity: 1;
+  font-size: var(--gr-text-md);
+}
+
+ion-thumbnail {
+  --size: 56px;
+  --border-radius: var(--gr-radius-sm);
+  overflow: hidden;
+  border-radius: var(--gr-radius-sm);
+  background: var(--gr-surface-2);
+  box-shadow: inset 0 0 0 1px var(--gr-hairline);
+}
+
+/* -----------------------------------------------------------------------------
+ * Tarjetas — contorno tinta, sin la sombra gris de Ionic
+ * -------------------------------------------------------------------------- */
+ion-card {
+  --background: var(--gr-canvas);
+  --color: var(--gr-ink);
+  margin: var(--gr-space-3) var(--gr-page-pad);
+  border: var(--gr-border);
+  border-radius: var(--gr-radius-md);
+  box-shadow: none;
+}
+
+ion-card-title {
+  --color: var(--gr-ink);
+  font-size: var(--gr-text-xl);
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: -0.01em;
+}
+
+ion-card-subtitle {
+  --color: var(--gr-ink-2);
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* -----------------------------------------------------------------------------
+ * Formularios — etiqueta arriba (labelPlacement="stacked", sin fill) y campo
+ * como caja rellena de superficie secundaria. Foco = acento. Error = danger.
+ * -------------------------------------------------------------------------- */
+ion-input.sc-ion-input-md-h,
+ion-textarea.sc-ion-textarea-md-h {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --border-width: 0;
+  --highlight-height: 0px;
+  --highlight-color-focused: var(--gr-ink);
+  --highlight-color-valid: var(--gr-ink);
+  --highlight-color-invalid: var(--ion-color-danger);
+  --color: var(--gr-ink);
+  --placeholder-color: var(--gr-ink-2);
+  --placeholder-opacity: 1;
+
+  min-height: 0;
+  margin-bottom: var(--gr-space-4);
+  font-size: var(--gr-text-md);
+  font-weight: var(--gr-weight-medium);
+}
+
+/* anula la etiqueta encogida al 75 % del modo md (regla stacked + floating) */
+ion-input.input-label-placement-stacked.label-floating.sc-ion-input-md-h .label-text-wrapper.sc-ion-input-md,
+ion-textarea.textarea-label-placement-stacked.label-floating.sc-ion-textarea-md-h
+  .label-text-wrapper.sc-ion-textarea-md {
+  max-width: 100%;
+  margin-bottom: 6px;
+  transform: none;
+}
+
+ion-input.sc-ion-input-md-h .label-text.sc-ion-input-md,
+ion-textarea.sc-ion-textarea-md-h .label-text.sc-ion-textarea-md {
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-bold);
+  color: var(--gr-ink);
+}
+
+ion-input.sc-ion-input-md-h .native-wrapper.sc-ion-input-md,
+ion-textarea.sc-ion-textarea-md-h .native-wrapper.sc-ion-textarea-md {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 14px;
+  border: var(--gr-stroke-thin) solid transparent;
+  border-radius: var(--gr-radius-sm);
+  background: var(--gr-surface-2);
+  transition:
+    border-color var(--gr-dur) var(--gr-ease),
+    box-shadow var(--gr-dur) var(--gr-ease);
+}
+
+ion-textarea.sc-ion-textarea-md-h .native-wrapper.sc-ion-textarea-md {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+ion-input.has-focus.sc-ion-input-md-h .native-wrapper.sc-ion-input-md,
+ion-textarea.has-focus.sc-ion-textarea-md-h .native-wrapper.sc-ion-textarea-md {
+  border-color: var(--gr-accent-pressed);
+  box-shadow: 0 0 0 3px var(--gr-accent-tint);
+}
+
+ion-input.ion-touched.ion-invalid.sc-ion-input-md-h .native-wrapper.sc-ion-input-md,
+ion-textarea.ion-touched.ion-invalid.sc-ion-textarea-md-h .native-wrapper.sc-ion-textarea-md {
+  border-color: var(--ion-color-danger);
+}
+
+ion-input.sc-ion-input-md-h .input-bottom.sc-ion-input-md,
+ion-textarea.sc-ion-textarea-md-h .textarea-bottom.sc-ion-textarea-md {
+  padding-top: 6px;
+  border-top: none;
+  font-size: var(--gr-text-sm);
+}
+
+ion-input.sc-ion-input-md-h .helper-text.sc-ion-input-md,
+ion-textarea.sc-ion-textarea-md-h .helper-text.sc-ion-textarea-md {
+  color: var(--gr-ink-2);
+}
+
+ion-input.sc-ion-input-md-h .error-text.sc-ion-input-md,
+ion-textarea.sc-ion-textarea-md-h .error-text.sc-ion-textarea-md {
+  color: var(--ion-color-danger);
+  font-weight: var(--gr-weight-bold);
+}
+
+/* ion-select usa Shadow DOM: se estiliza con ::part. La caja del campo se
+ * compone de dos piezas, el texto (container) y la flecha (end), para que la
+ * flecha quede dentro del mismo rectángulo que el valor. */
+ion-select {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --border-width: 0;
+  --highlight-height: 0px;
+  --placeholder-color: var(--gr-ink-2);
+  --placeholder-opacity: 1;
+  --highlight-color-focused: var(--gr-ink);
+  --highlight-color-valid: var(--gr-ink);
+  --highlight-color-invalid: var(--ion-color-danger);
+
+  min-height: 0;
+  margin-bottom: var(--gr-space-4);
+  color: var(--gr-ink);
+  font-size: var(--gr-text-md);
+  font-weight: var(--gr-weight-medium);
+}
+
+ion-select::part(label) {
+  max-width: 100%;
+  margin-bottom: 6px;
+  transform: none;
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-bold);
+  color: var(--gr-ink);
+}
+
+ion-select::part(container),
+ion-select::part(end) {
+  box-sizing: border-box;
+  min-height: 48px;
+  background: var(--gr-surface-2);
+  border: var(--gr-stroke-thin) solid transparent;
+  transition: border-color var(--gr-dur) var(--gr-ease);
+}
+
+ion-select::part(container) {
+  padding-inline-start: 14px;
+  border-inline-end: 0;
+  border-radius: var(--gr-radius-sm) 0 0 var(--gr-radius-sm);
+}
+
+ion-select::part(end) {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-inline-end: 14px;
+  border-inline-start: 0;
+  border-radius: 0 var(--gr-radius-sm) var(--gr-radius-sm) 0;
+}
+
+ion-select::part(icon) {
+  color: var(--gr-ink);
+  opacity: 1;
+}
+
+ion-select.has-focus::part(container),
+ion-select.has-focus::part(end),
+ion-select.select-expanded::part(container),
+ion-select.select-expanded::part(end) {
+  border-color: var(--gr-accent-pressed);
+}
+
+ion-select.ion-touched.ion-invalid::part(container),
+ion-select.ion-touched.ion-invalid::part(end) {
+  border-color: var(--ion-color-danger);
+}
+
+ion-select::part(error-text) {
+  color: var(--ion-color-danger);
+  font-weight: var(--gr-weight-bold);
+}
+
+ion-select::part(helper-text) {
+  color: var(--gr-ink-2);
+}
+
+/* -----------------------------------------------------------------------------
+ * Toggle / checkbox / segment / progreso — tinta; el acento marca "activo"
+ * -------------------------------------------------------------------------- */
+ion-toggle {
+  --track-background: var(--gr-surface-3);
+  --track-background-checked: var(--gr-ink);
+  --handle-background: var(--gr-canvas);
+  --handle-background-checked: var(--gr-accent);
+  --handle-box-shadow: none;
+}
+
+ion-toggle::part(handle) {
+  border: var(--gr-border-thin);
+}
+
+ion-checkbox {
+  --checkbox-background-checked: var(--gr-ink);
+  --border-color: var(--gr-ink);
+  --border-color-checked: var(--gr-ink);
+  --border-width: var(--gr-stroke);
+  --border-radius: var(--gr-radius-xs);
+  --checkmark-color: var(--gr-canvas);
+}
+
+ion-radio {
+  --color: var(--gr-ink);
+  --color-checked: var(--gr-ink);
+}
+
+ion-segment {
+  padding: 3px;
+  border: var(--gr-border-thin);
+  border-radius: var(--gr-radius-pill);
+  background: var(--gr-surface-2);
+}
+
+ion-segment-button {
+  --border-radius: var(--gr-radius-pill);
+  --indicator-color: var(--gr-ink);
+  --indicator-box-shadow: none;
+  --color: var(--gr-ink-2);
+  --color-checked: var(--gr-canvas);
+  --background-hover: transparent;
+  --padding-start: 6px;
+  --padding-end: 6px;
+  /* md impone min-width: 90px por opción: con 4 opciones no cabe en 390 px */
+  min-width: 0;
+  min-height: 38px;
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: 0;
+  text-transform: none;
+
+  /* el indicador de md es una línea inferior; se estira a una cápsula de tinta
+     (height: 100% no sirve: su caja contenedora no tiene alto definido) */
+  &::part(indicator) {
+    top: 0;
+    bottom: 0;
+    height: auto;
+  }
+
+  &::part(indicator-background) {
+    height: 100%;
+    border-radius: var(--gr-radius-pill);
+  }
+}
+
+ion-progress-bar {
+  --background: var(--gr-surface-2);
+  --progress-background: var(--gr-ink);
+}
+
+ion-skeleton-text {
+  --background-rgb: var(--gr-ink-rgb);
+  --border-radius: var(--gr-radius-xs);
+}
+
+/* -----------------------------------------------------------------------------
+ * Pestañas — delgadas, integradas al borde inferior (safe area la pone Ionic)
+ * -------------------------------------------------------------------------- */
+ion-tab-bar {
+  --background: var(--gr-canvas);
+  --border: 1px solid var(--gr-hairline);
+  height: var(--gr-tabbar-h);
+}
+
+ion-tab-button {
+  --color: var(--gr-ink-2);
+  --color-selected: var(--gr-ink);
+  --color-focused: var(--gr-ink);
+  --background-focused: var(--gr-accent);
+  --background-focused-opacity: 0.12;
+
+  ion-icon {
+    flex: none;
+    box-sizing: border-box;
+    width: 56px;
+    height: 26px;
+    margin: 0;
+    padding: 2px 0;
+    border: var(--gr-stroke-thin) solid transparent;
+    border-radius: var(--gr-radius-pill);
+    transition:
+      background-color var(--gr-dur) var(--gr-ease),
+      border-color var(--gr-dur) var(--gr-ease);
+  }
+
+  ion-label {
+    flex: none;
+    margin-top: 3px;
+    margin-bottom: 0;
+    font-size: var(--gr-text-xs);
+    font-weight: var(--gr-weight-bold);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+  }
+
+  ion-badge:not(.gr-badge) {
+    --background: var(--gr-sync-pending);
+    --color: var(--gr-ink);
+    top: 2px;
+    left: calc(50% + 12px);
+    border: var(--gr-border-thin);
+  }
+}
+
+ion-tab-button.tab-selected ion-icon {
+  background: var(--gr-surface-2);
+  border-color: var(--gr-ink);
+}
+
+/* -----------------------------------------------------------------------------
+ * Menú lateral
+ * -------------------------------------------------------------------------- */
+ion-menu {
+  --width: 304px;
+  --max-width: 86vw;
+  --background: var(--gr-canvas);
+}
+
+ion-menu::part(container) {
+  border-inline-end: var(--gr-border);
+  box-shadow: none;
+}
+
+/* -----------------------------------------------------------------------------
+ * Popover — flotante: contorno + sombra dura, sin fondo oscurecido pesado
+ * -------------------------------------------------------------------------- */
+ion-popover {
+  --background: var(--gr-canvas);
+  --box-shadow: var(--gr-shadow-sm);
+  --width: 264px;
+  --backdrop-opacity: 0.08;
+}
+
+ion-popover::part(content) {
+  border: var(--gr-border);
+  border-radius: var(--gr-radius-md);
+}
+
+ion-popover ion-content {
+  --background: var(--gr-canvas);
+}
+
+ion-popover ion-list {
+  padding-block: var(--gr-space-1);
+}
+
+ion-popover ion-item {
+  --min-height: 48px;
+}
+
+/* -----------------------------------------------------------------------------
+ * Toast — flotante: lienzo + contorno + sombra dura (sin fondo negro pesado)
+ * cssClass opcional: gr-toast--ok | gr-toast--pending | gr-toast--error
+ * -------------------------------------------------------------------------- */
+ion-toast {
+  --background: var(--gr-canvas);
+  --color: var(--gr-ink);
+  --border-color: var(--gr-ink);
+  --border-style: solid;
+  --border-width: var(--gr-stroke);
+  --border-radius: var(--gr-radius-md);
+  --box-shadow: var(--gr-shadow-sm);
+  --button-color: var(--gr-ink);
+  --start: var(--gr-edge);
+  --end: var(--gr-edge);
+  font-family: var(--gr-font-sans);
+}
+
+ion-toast::part(message) {
+  font-size: var(--gr-text-md);
+  font-weight: var(--gr-weight-medium);
+  line-height: 1.35;
+}
+
+ion-toast::part(header) {
+  font-weight: var(--gr-weight-bold);
+}
+
+ion-toast::part(icon) {
+  font-size: 22px;
+}
+
+ion-toast::part(button) {
+  font-weight: var(--gr-weight-bold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-toast.gr-toast--ok::part(icon) {
+  color: var(--gr-sync-ok);
+}
+ion-toast.gr-toast--pending::part(icon) {
+  color: var(--gr-sync-pending);
+}
+ion-toast.gr-toast--error::part(icon) {
+  color: var(--gr-sync-error);
+}
+
+/* -----------------------------------------------------------------------------
+ * Alert — contorno + sombra dura; botones legibles (nunca naranjo como texto)
+ * -------------------------------------------------------------------------- */
+ion-alert.sc-ion-alert-md-h {
+  --background: var(--gr-canvas);
+  --max-width: 340px;
+
+  .alert-wrapper.sc-ion-alert-md {
+    border: var(--gr-border);
+    border-radius: var(--gr-radius-lg);
+    box-shadow: var(--gr-shadow-sm);
+  }
+
+  .alert-head.sc-ion-alert-md {
+    padding: var(--gr-space-5) var(--gr-space-5) var(--gr-space-2);
+  }
+
+  .alert-title.sc-ion-alert-md {
+    font-size: var(--gr-text-xl);
+    font-weight: var(--gr-weight-bold);
+    letter-spacing: -0.01em;
+    color: var(--gr-ink);
+  }
+
+  .alert-message.sc-ion-alert-md {
+    padding: 0 var(--gr-space-5) var(--gr-space-4);
+    font-size: var(--gr-text-md);
+    line-height: var(--gr-leading-normal);
+    color: var(--gr-ink-2);
+  }
+
+  .alert-button-group.sc-ion-alert-md {
+    gap: var(--gr-space-2);
+    padding: 0 var(--gr-space-4) var(--gr-space-4);
+  }
+
+  .alert-button.sc-ion-alert-md {
+    min-height: var(--gr-touch-min);
+    margin: 0;
+    padding: 0 var(--gr-space-4);
+    border: var(--gr-border);
+    border-radius: var(--gr-radius-md);
+    background: var(--gr-canvas);
+    color: var(--gr-ink);
+    font-size: var(--gr-text-md);
+    font-weight: var(--gr-weight-bold);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .alert-button.alert-button-role-destructive.sc-ion-alert-md {
+    background: var(--ion-color-danger);
+    color: var(--ion-color-danger-contrast);
+    box-shadow: var(--gr-shadow-sm);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Action sheet (scoped) — misma piel que la hoja inferior del mapa: lienzo,
+ * contorno superior y radio de 14 px. La opción vigente se marca como la fila
+ * seleccionada de las listas (fondo secundario + barra de tinta).
+ * -------------------------------------------------------------------------- */
+ion-action-sheet.sc-ion-action-sheet-md-h {
+  --background: var(--gr-canvas);
+  --backdrop-opacity: 0.32;
+  --button-background: transparent;
+  --button-background-activated: var(--gr-ink);
+  --button-background-activated-opacity: 0.08;
+  --button-background-hover: var(--gr-ink);
+  --button-background-hover-opacity: 0.04;
+  --button-background-focused: var(--gr-accent);
+  --button-background-focused-opacity: 0.14;
+  --button-color: var(--gr-ink);
+  --button-color-hover: var(--gr-ink);
+  --color: var(--gr-ink);
+
+  .action-sheet-container.sc-ion-action-sheet-md {
+    padding: 0;
+  }
+
+  .action-sheet-group.sc-ion-action-sheet-md {
+    overflow: hidden;
+    border: var(--gr-border);
+    border-bottom: 0;
+    border-radius: var(--gr-radius-lg) var(--gr-radius-lg) 0 0;
+    background: var(--gr-canvas);
+  }
+
+  /* el grupo «Cancelar» continúa el mismo bloque: sin contorno ni radio propios */
+  .action-sheet-group-cancel.sc-ion-action-sheet-md {
+    border-top: 1px solid var(--gr-hairline);
+    border-radius: 0;
+  }
+
+  .action-sheet-title.sc-ion-action-sheet-md {
+    padding: var(--gr-space-5) var(--gr-page-pad) var(--gr-space-2);
+    color: var(--gr-ink-2);
+    font-size: var(--gr-text-xs);
+    font-weight: var(--gr-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .action-sheet-button.sc-ion-action-sheet-md {
+    min-height: 52px;
+    padding-inline: var(--gr-page-pad);
+    font-size: var(--gr-text-md);
+    font-weight: var(--gr-weight-medium);
+
+    ion-icon {
+      margin-inline-end: var(--gr-space-4);
+      font-size: 22px;
+      color: var(--gr-ink);
+    }
+  }
+
+  .action-sheet-button.gr-action--current.sc-ion-action-sheet-md {
+    background: var(--gr-surface-2);
+    font-weight: var(--gr-weight-bold);
+    box-shadow: inset 3px 0 0 0 var(--gr-ink);
+  }
+
+  .action-sheet-destructive.sc-ion-action-sheet-md,
+  .action-sheet-destructive.sc-ion-action-sheet-md ion-icon {
+    color: var(--ion-color-danger);
+  }
+
+  .action-sheet-cancel.sc-ion-action-sheet-md {
+    font-weight: var(--gr-weight-bold);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Ítems deslizables (acciones ocultas tras deslizar una fila)
+ * -------------------------------------------------------------------------- */
+ion-item-option {
+  min-width: 84px;
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-bold);
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+ion-item-option::part(native) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* -----------------------------------------------------------------------------
+ * Scroll infinito — carga discreta al final de la lista
+ * -------------------------------------------------------------------------- */
+.infinite-scroll-content-md .infinite-loading-text {
+  color: var(--gr-ink-2);
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-medium);
+}
+
+ion-infinite-scroll-content ion-spinner {
+  color: var(--gr-ink);
+}
+
+/* Texto del pull-to-refresh clásico (con icono propio) */
+.refresher-md .refresher-pulling-text,
+.refresher-md .refresher-refreshing-text {
+  color: var(--gr-ink-2);
+  font-size: var(--gr-text-sm);
+}
+
+.refresher-md .refresher-pulling-icon,
+.refresher-md .refresher-refreshing-icon {
+  color: var(--gr-ink);
+}
+
+/* -----------------------------------------------------------------------------
+ * Pull-to-refresh — el círculo flotante adopta el estilo de flotantes
+ * -------------------------------------------------------------------------- */
+ion-refresher.refresher-native .refresher-pulling-icon,
+ion-refresher.refresher-native .refresher-refreshing-icon {
+  background: var(--gr-canvas);
+  border: var(--gr-border);
+  box-shadow: var(--gr-shadow-sm);
+  color: var(--gr-ink);
+}
+
+/* -----------------------------------------------------------------------------
+ * Movimiento reducido
+ * -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  ion-button,
+  ion-chip,
+  ion-fab-button {
+    transition: none;
+  }
+}

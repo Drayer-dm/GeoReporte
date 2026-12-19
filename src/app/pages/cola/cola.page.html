@@ -1,0 +1,94 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Cola de envío</ion-title>
+  </ion-toolbar>
+  @if (connectivity.syncing()) {
+  <ion-progress-bar type="indeterminate" aria-label="Sincronizando"></ion-progress-bar>
+  }
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingIcon="arrow-down-outline" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <div #summary id="cola-summary" class="summary" tabindex="-1">
+    <div class="summary__row">
+      <span class="summary__count">
+        <span class="gr-title-xl gr-mono">{{ connectivity.queueCount() }}</span>
+        <span class="gr-body">por enviar</span>
+      </span>
+      <span class="summary__state">
+        <span
+          class="gr-dot"
+          [class.gr-dot--ok]="connectivity.online()"
+          [class.gr-dot--pending]="!connectivity.online()"
+        ></span>
+        <span class="gr-meta">{{ connectivity.online() ? 'En línea' : 'Sin conexión' }}</span>
+      </span>
+    </div>
+    <ion-button expand="block" [disabled]="!connectivity.canSync()" (click)="sync()">
+      @if (connectivity.syncing()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+      Sincronizando… } @else {
+      <ion-icon slot="start" name="sync-outline" aria-hidden="true"></ion-icon>
+      Sincronizar ahora }
+    </ion-button>
+    @if (!connectivity.online()) {
+    <p class="gr-meta">Sin señal: se enviarán solos al reconectar</p>
+    }
+  </div>
+
+  @if (connectivity.queue().length === 0) {
+  <div class="gr-empty">
+    <ion-icon class="gr-empty__icon" name="checkmark-circle-outline"></ion-icon>
+    <h2 class="gr-empty__title">Todo sincronizado</h2>
+    <p class="gr-empty__text">Última sincronización <span class="gr-mono">{{ lastSyncText() }}</span></p>
+  </div>
+  } @else {
+  <div class="cards">
+    @for (r of connectivity.queue(); track r.id) {
+    <article class="gr-card card" [class.gr-card--pending]="r.sync === 'pendiente'">
+      <div class="card__top">
+        <span class="gr-mono gr-meta">#{{ r.folio }}</span>
+        <span class="gr-meta">{{ formatRelative(r.createdAt) }}</span>
+      </div>
+      <h2 class="gr-headline">
+        <!-- el enlace se estira sobre toda la tarjeta (::after) -->
+        <a class="card__link" [routerLink]="['/reporte', r.id]">{{ r.title }}</a>
+      </h2>
+      <span class="gr-cat" [class]="'gr-cat ' + categoryMeta[r.category].cssClass">
+        {{ categoryMeta[r.category].label }}
+      </span>
+      @if (r.photoUrl) {
+      <img class="card__photo" [src]="r.photoUrl" [alt]="'Evidencia: ' + r.title" loading="lazy" decoding="async" />
+      }
+      <div class="card__bottom">
+        <span class="card__state">
+          <span class="gr-dot" [class]="syncMeta[r.sync].cssClass"></span>
+          <span class="gr-meta">{{ syncMeta[r.sync].label }}</span>
+        </span>
+        @if (r.sync === 'error') {
+        <ion-button
+          class="card__retry"
+          size="small"
+          fill="outline"
+          [disabled]="isRetrying(r.id)"
+          (click)="retry($event, r.id)"
+        >
+          @if (isRetrying(r.id)) {
+          <ion-spinner slot="start" name="crescent"></ion-spinner>
+          Reintentando… } @else {
+          <ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>
+          Reintentar }
+        </ion-button>
+        }
+      </div>
+      @if (r.sync === 'pendiente') {
+      <p class="gr-meta card__hint">{{ connectivity.online() ? 'Listo para enviar' : 'Esperando señal' }}</p>
+      }
+    </article>
+    }
+  </div>
+  }
+</ion-content>

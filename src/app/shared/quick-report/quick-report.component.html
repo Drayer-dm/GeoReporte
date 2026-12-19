@@ -1,0 +1,251 @@
+<form class="qr" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="qr-body">
+    <!-- a) Evidencia -->
+    <section class="qr-section" aria-labelledby="qr-evidence">
+      <h3 class="gr-overline" id="qr-evidence">Evidencia</h3>
+      @let p = photo();
+      @if (p.status === 'capturing') {
+        <div class="qr-photo" role="status">
+          <div class="qr-photo__thumb qr-photo__thumb--busy">
+            <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          </div>
+          <div class="qr-photo__info">
+            <p class="qr-photo__title">Abriendo cámara…</p>
+          </div>
+        </div>
+      } @else if (p.status === 'ok') {
+        <div class="qr-photo">
+          <div class="qr-photo__thumb">
+            <img class="qr-photo__img" [src]="p.webPath" alt="Foto de evidencia" />
+            <span class="qr-photo__badge" aria-hidden="true">
+              <ion-icon name="checkmark-outline"></ion-icon>
+            </span>
+          </div>
+          <div class="qr-photo__info">
+            <p class="qr-photo__title">Foto capturada</p>
+            <p class="gr-meta">
+              1 de 1
+              @if (photoDims()) {
+                · <span class="gr-mono">{{ photoDims() }}</span>
+              }
+              @if (photoSize()) {
+                · <span class="gr-mono">{{ photoSize() }}</span>
+              }
+            </p>
+            <div class="qr-photo__actions">
+              <ion-button size="small" fill="outline" type="button" (click)="capture('camera')">
+                <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+                Repetir
+              </ion-button>
+              <ion-button size="small" fill="clear" type="button" (click)="removePhoto()">
+                <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+                Quitar
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      } @else if (p.status === 'denied' || p.status === 'unavailable') {
+        <div class="gr-card qr-photo-alert">
+          <p class="qr-photo-alert__title">
+            {{ p.status === 'denied' ? 'Sin permiso de cámara' : 'Cámara no disponible en este equipo' }}
+          </p>
+          <p class="gr-meta">
+            {{
+              p.status === 'denied'
+                ? 'Actívalo en Ajustes y reintenta, o elige una foto de la galería.'
+                : 'Puedes elegir una foto de la galería.'
+            }}
+          </p>
+          <div class="qr-photo-alert__actions">
+            <ion-button
+              class="qr-photo-alert__btn"
+              size="small"
+              fill="outline"
+              type="button"
+              (click)="capture('gallery')"
+            >
+              <ion-icon slot="start" name="images-outline" aria-hidden="true"></ion-icon>
+              Elegir de la galería
+            </ion-button>
+            @if (p.status === 'denied') {
+              <ion-button size="small" fill="clear" type="button" (click)="capture('camera')">
+                <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+                Reintentar cámara
+              </ion-button>
+            }
+          </div>
+        </div>
+      } @else {
+        <button type="button" class="qr-photo-empty" (click)="capture('camera')">
+          <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+          <span class="qr-photo-empty__title">Tomar foto</span>
+          <span class="gr-meta">Toca para abrir la cámara</span>
+        </button>
+        <ion-button class="qr-gallery-link" size="small" fill="clear" type="button" (click)="capture('gallery')">
+          <ion-icon slot="start" name="images-outline" aria-hidden="true"></ion-icon>
+          Elegir de la galería
+        </ion-button>
+        <p class="gr-meta qr-warn">La foto ayuda a resolver más rápido</p>
+      }
+    </section>
+
+    <!-- b) Ubicación -->
+    <section class="qr-section" aria-labelledby="qr-location">
+      <h3 class="gr-overline" id="qr-location">Ubicación</h3>
+      @let loc = location();
+      <div class="qr-location">
+        <span class="qr-location__icon" aria-hidden="true">
+          @if (loc.status === 'locating') {
+            <ion-spinner name="crescent" class="qr-location__spinner"></ion-spinner>
+          } @else {
+            <ion-icon name="locate-outline"></ion-icon>
+          }
+        </span>
+        <div class="qr-location__text" aria-live="polite">
+          @if (loc.status === 'locating') {
+            <ion-skeleton-text [animated]="true" class="qr-location__sk"></ion-skeleton-text>
+            <p class="gr-meta">Buscando señal GPS…</p>
+          } @else if (loc.status === 'ok') {
+            <p class="gr-mono qr-location__coords">{{ coordsText() }}</p>
+            <p class="gr-meta">
+              <span class="gr-dot" [class]="accuracyDot()"></span>
+              {{ approximateGps() ? 'GPS aproximado' : 'GPS' }} · ±
+              <span class="gr-mono">{{ accuracyRounded() }} m</span>
+              @if (lowAccuracy()) {
+                · precisión baja
+              }
+            </p>
+          } @else {
+            <p class="gr-mono qr-location__coords">{{ coordsText() }}</p>
+            <p class="gr-meta">
+              <span class="gr-dot gr-dot--pending"></span>
+              Ubicación aproximada
+              @if (fallbackSourceText()) {
+                · {{ fallbackSourceText() }}
+              }
+              @if (fallbackText()) {
+                · {{ fallbackText() }}
+              }
+            </p>
+          }
+        </div>
+        @if (!editing()) {
+          <ion-button
+            class="qr-location__btn"
+            type="button"
+            fill="clear"
+            aria-label="Actualizar ubicación"
+            [disabled]="loc.status === 'locating'"
+            (click)="refreshLocation()"
+          >
+            <ion-icon slot="icon-only" name="refresh-outline" aria-hidden="true"></ion-icon>
+          </ion-button>
+        }
+      </div>
+    </section>
+
+    <!-- c) Categoría -->
+    <section class="qr-section" aria-labelledby="qr-category">
+      <h3 class="gr-overline qr-section__head" id="qr-category">
+        Categoría <span class="gr-meta">· obligatoria *</span>
+      </h3>
+      <div class="qr-chips" role="radiogroup" aria-labelledby="qr-category" aria-required="true">
+        @for (c of categories; track c) {
+          <ion-chip
+            class="gr-chip--lg"
+            role="radio"
+            tabindex="0"
+            [color]="meta[c].ionColor"
+            [class.gr-chip--active]="category() === c"
+            [attr.aria-checked]="category() === c"
+            (click)="selectCategory(c)"
+            (keydown.enter)="selectCategory(c)"
+            (keydown.space)="$event.preventDefault(); selectCategory(c)"
+          >
+            <ion-icon [name]="meta[c].icon" aria-hidden="true"></ion-icon>
+            {{ meta[c].chipLabel }}
+          </ion-chip>
+        }
+      </div>
+      @if (showError()) {
+        <p class="field-error" role="alert">Elige una categoría para enviar</p>
+      }
+    </section>
+
+    <!-- d) Más detalles -->
+    <section class="qr-section" aria-label="Más detalles">
+      <ion-button
+        class="qr-more"
+        fill="clear"
+        type="button"
+        [attr.aria-expanded]="detailsOpen()"
+        aria-controls="qr-details"
+        (click)="detailsOpen.set(!detailsOpen())"
+      >
+        {{ editing() ? 'Detalles' : 'Más detalles (opcional)' }}
+        <ion-icon
+          slot="end"
+          [name]="detailsOpen() ? 'chevron-up-outline' : 'chevron-down-outline'"
+          aria-hidden="true"
+        ></ion-icon>
+      </ion-button>
+      @if (detailsOpen()) {
+        <div class="qr-details" id="qr-details">
+          <ion-input
+            formControlName="title"
+            label="Título"
+            labelPlacement="stacked"
+            [counter]="true"
+            [maxlength]="titleMax"
+            [placeholder]="titlePlaceholder()"
+            [helperText]="editing() ? 'Obligatorio al editar' : 'Si lo dejas vacío usamos la categoría'"
+            [errorText]="titleErrorText()"
+          ></ion-input>
+          <ion-textarea
+            formControlName="description"
+            label="Descripción"
+            labelPlacement="stacked"
+            [autoGrow]="true"
+            [rows]="3"
+            [counter]="true"
+            [maxlength]="descriptionMax"
+            [errorText]="'Máximo ' + descriptionMax + ' caracteres'"
+          ></ion-textarea>
+          <ion-select
+            formControlName="priority"
+            label="Prioridad"
+            labelPlacement="stacked"
+            interface="popover"
+            toggleIcon="chevron-down-outline"
+          >
+            @for (p of priorities; track p) {
+              <ion-select-option [value]="p">{{ priorityMeta[p].label }}</ion-select-option>
+            }
+          </ion-select>
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- e) Pie fijo -->
+  <div class="qr-footer">
+    <ion-button expand="block" class="gr-cta" type="submit" [disabled]="sending()">
+      @if (sending()) {
+        <ion-spinner slot="start" name="crescent" class="qr-spinner"></ion-spinner>
+        {{ editing() ? 'Guardando…' : 'Enviando…' }}
+      } @else if (editing()) {
+        <ion-icon slot="start" name="save-outline" aria-hidden="true"></ion-icon>
+        Guardar cambios
+      } @else {
+        <ion-icon slot="start" [name]="online() ? 'send-outline' : 'save-outline'" aria-hidden="true"></ion-icon>
+        {{ online() ? 'Enviar reporte' : 'Guardar sin conexión' }}
+      }
+    </ion-button>
+    @if (!online() && !editing()) {
+      <p class="gr-meta qr-offline">
+        <span class="gr-dot gr-dot--pending"></span>
+        Se enviará solo al recuperar la señal
+      </p>
+    }
+  </div>
+</form>

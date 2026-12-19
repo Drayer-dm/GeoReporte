@@ -25,7 +25,8 @@ module.exports = defineConfig([
         'error',
         {
           type: 'element',
-          prefix: 'app',
+          // app-* = páginas y shell · gr-* = componentes del sistema de diseño GeoReporte
+          prefix: ['app', 'gr'],
           style: 'kebab-case',
         },
       ],

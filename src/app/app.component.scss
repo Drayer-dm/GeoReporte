@@ -1,0 +1,30 @@
+.menu-brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: calc(var(--gr-space-5) + env(safe-area-inset-top)) var(--gr-space-4) var(--gr-space-4);
+  border-bottom: 1px solid var(--gr-hairline);
+}
+
+.menu-brand__name {
+  font-size: var(--gr-text-xl);
+  font-weight: var(--gr-weight-bold);
+}
+
+.menu-block {
+  padding: 0 var(--gr-space-4) var(--gr-space-3);
+}
+
+ion-item {
+  --min-height: var(--gr-touch-min);
+}
+
+.menu-dot-label {
+  margin-inline-start: var(--gr-space-2);
+}
+
+/* en el menú, la categoría es la fila principal: tamaño y tinta de cuerpo */
+ion-item .gr-cat {
+  font-size: var(--gr-text-md);
+  color: var(--gr-ink);
+}
