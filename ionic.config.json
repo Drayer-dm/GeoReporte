@@ -1,0 +1,7 @@
+{
+  "name": "GeoReporte",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
