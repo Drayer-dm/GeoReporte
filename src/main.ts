@@ -12,8 +12,8 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-import { MockReportDataSource } from './app/core/data/mock-report-data-source';
-import { REPORT_DATA_SOURCE } from './app/core/data/report-data-source';
+import { provideAuth } from './app/core/auth/provide-auth';
+import { provideApi } from './app/core/http/provide-api';
 import { registerIcons } from './app/core/icons';
 
 registerIcons();
@@ -31,7 +31,10 @@ bootstrapApplication(AppComponent, {
       // textos de alert/toast siempre como texto plano (nunca HTML)
       innerHTMLTemplatesEnabled: false,
     }),
-    { provide: REPORT_DATA_SOURCE, useExisting: MockReportDataSource },
+    // Sesión (Firebase Auth) detrás del contrato AUTH_SESSION
+    ...provideAuth(),
+    // HttpClient + interceptores (apikey/JWT, latencia) + API REST de Supabase como REPORT_DATA_SOURCE
+    ...provideApi(),
     provideRouter(
       routes,
       withPreloading(PreloadAllModules),

@@ -142,6 +142,25 @@
           </ion-button>
         }
       </div>
+      @if (showPlace()) {
+        @if (offlineNew()) {
+          <p class="gr-meta qr-place qr-place--pending">
+            <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+            Dirección pendiente: sin conexión
+          </p>
+        } @else {
+          <gr-place-info
+            class="qr-place"
+            variant="form"
+            [address]="placeAddress()"
+            [addressLoading]="placeAddressLoading()"
+            [tempC]="placeTemp()"
+            [weatherCode]="placeWeatherCode()"
+            [isDay]="placeIsDay()"
+            [weatherLoading]="placeWeatherLoading()"
+          />
+        }
+      }
     </section>
 
     <!-- c) Categoría -->

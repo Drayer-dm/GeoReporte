@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Camera } from '@capacitor/camera';
 import { Geolocation } from '@capacitor/geolocation';
@@ -6,6 +7,7 @@ import { Network } from '@capacitor/network';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
+import { AUTH_SESSION } from '../auth/auth-session';
 import { REPORT_DATA_SOURCE } from '../data/report-data-source';
 import { ConnectivityStore } from '../state/connectivity.store';
 import { NetworkStatus } from '../state/network-status';
@@ -66,6 +68,15 @@ describe('PeripheralsService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: REPORT_DATA_SOURCE, useValue: { list: () => of([]) } },
+        {
+          provide: AUTH_SESSION,
+          useValue: {
+            ready: signal(true),
+            user: signal({ uid: 'u1', email: null, displayName: null }),
+            whenReady: () => Promise.resolve(),
+            idToken: () => Promise.resolve(null),
+          },
+        },
         { provide: FeedbackService, useValue: { ok: vi.fn(), pending: vi.fn(), error: vi.fn(), info: vi.fn() } },
       ],
     });

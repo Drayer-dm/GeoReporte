@@ -26,6 +26,7 @@ import {
   type RefresherCustomEvent,
 } from '@ionic/angular';
 
+import { toApiError } from '../../core/http/api-error';
 import type { ReportStatus } from '../../core/models/report.model';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { ALL_STATUSES, ReportsStore, type ReportWithDistance } from '../../core/state/reports.store';
@@ -103,8 +104,8 @@ export class ReportesPage {
     try {
       const total = await this.store.refresh();
       void this.feedback.ok(`Lista actualizada · ${total} ${total === 1 ? 'incidencia' : 'incidencias'}`);
-    } catch {
-      void this.feedback.error('No se pudo actualizar');
+    } catch (e) {
+      void this.feedback.error(toApiError(e).message);
     } finally {
       await event.target.complete();
     }
@@ -122,6 +123,10 @@ export class ReportesPage {
 
   protected edit(id: string, sliding: IonItemSliding): void {
     void sliding.close();
+    const r = this.store.byId(id);
+    if (!r || !this.store.isMine(r)) {
+      return;
+    }
     void this.router.navigate(['/reporte', id, 'editar']);
   }
 
@@ -132,13 +137,13 @@ export class ReportesPage {
     this.busy.set(true);
     try {
       const ok = await this.feedback.confirmDestructive({
-        header: `¿Eliminar #${r.folio}?`,
+        header: r.folio ? `¿Eliminar #${r.folio}?` : '¿Eliminar este reporte?',
         message: 'Esta acción no se puede deshacer.',
         confirmText: 'Eliminar',
       });
       await sliding.close();
       if (ok) {
-        this.store.remove(r.id);
+        await this.store.remove(r.id);
         void this.feedback.ok('Reporte eliminado');
       }
     } finally {

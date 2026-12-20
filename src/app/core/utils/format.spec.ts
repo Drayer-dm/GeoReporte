@@ -4,6 +4,7 @@ import {
   formatDistance,
   formatFileSize,
   formatRelative,
+  formatLastSync,
   formatSentCount,
 } from './format';
 
@@ -33,6 +34,11 @@ describe('format', () => {
     const now = new Date('2026-12-18T15:00:00Z');
     expect(formatRelative('2026-12-18T13:00:00Z', now)).toBe('hace 2 h');
     expect(formatRelative('2026-12-17T13:00:00Z', now)).toBe('ayer');
+  });
+
+  it('formatLastSync avisa si aún no hubo sincronización', () => {
+    expect(formatLastSync(null)).toBe('Aún sin sincronizar');
+    expect(formatLastSync(new Date(2026, 0, 1, 9, 5))).toBe('09:05');
   });
 
   it('formatSentCount usa singular y plural', () => {

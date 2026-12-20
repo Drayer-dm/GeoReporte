@@ -12,7 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, type ValidatorFn, Validators } from '@angular/forms';
 import {
   IonButton,
@@ -25,8 +25,11 @@ import {
   IonSpinner,
   IonTextarea,
 } from '@ionic/angular';
-import { startWith } from 'rxjs';
+import { distinctUntilChanged, filter, map, startWith, switchMap } from 'rxjs';
 
+import { type Coords, coordsKey, GeocodingService } from '../../core/api/geocoding.service';
+import { WeatherService } from '../../core/api/weather.service';
+import { toApiError } from '../../core/http/api-error';
 import { DESCRIPTION_MAX, TITLE_MAX } from '../../core/models/report-limits';
 import { CATEGORY_META, CATEGORY_ORDER, PRIORITY_META, PRIORITY_ORDER } from '../../core/models/report-meta';
 import type { Report, ReportCategory, ReportPriority } from '../../core/models/report.model';
@@ -37,13 +40,13 @@ import {
   type PhotoResult,
   type PhotoSource,
 } from '../../core/services/peripherals.service';
+import { NetworkStatus } from '../../core/state/network-status';
 import { ReportsStore } from '../../core/state/reports.store';
 import { formatCoords, formatDimensions, formatFileSize } from '../../core/utils/format';
+import { PlaceInfoComponent } from '../place-info/place-info.component';
 
 /** Como Validators.required, pero un título de solo espacios también cuenta como vacío. */
 const requiredText: ValidatorFn = (c) => (String(c.value ?? '').trim() ? null : { required: true });
-
-const SEND_DELAY_MS = 900;
 
 /** Estado de la sección «Evidencia». */
 export type PhotoState =
@@ -80,6 +83,9 @@ const FALLBACK_REASON_TEXT: Record<LocationFallbackReason, string> = {
   timeout: 'sin señal',
   unavailable: 'no disponible',
 };
+/** Clave de la posición para el clima: ~1 km (2 decimales). */
+const weatherKey = (c: Coords): string => `${c.lat.toFixed(2)},${c.lng.toFixed(2)}`;
+
 /** Umbrales de precisión del GPS (m): hasta 20 buena, hasta 100 regular, más es baja. */
 const ACCURACY_GOOD_M = 20;
 const ACCURACY_FAIR_M = 100;
@@ -103,6 +109,7 @@ const ACCURACY_FAIR_M = 100;
     IonSkeletonText,
     IonSpinner,
     IonTextarea,
+    PlaceInfoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -112,6 +119,9 @@ export class QuickReportComponent implements OnInit {
   private readonly feedback = inject(FeedbackService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly peripherals = inject(PeripheralsService);
+  private readonly geocoding = inject(GeocodingService);
+  private readonly weather = inject(WeatherService);
+  private readonly network = inject(NetworkStatus);
 
   readonly presetCategory = input<ReportCategory | null>(null);
   readonly online = input(true);
@@ -165,6 +175,70 @@ export class QuickReportComponent implements OnInit {
     const loc = this.location();
     return loc.status === 'locating' ? '' : formatCoords(loc.lat, loc.lng);
   });
+  /** Coordenadas a enriquecer: solo en modo nuevo y con posición ya resuelta (en edición no se consulta nada). */
+  private readonly queryCoords = computed<Coords | null>(() => {
+    if (this.editing()) {
+      return null;
+    }
+    const live = this.live();
+    return live.status === 'locating' ? null : { lat: live.lat, lng: live.lng };
+  });
+  private readonly coords$ = toObservable(this.queryCoords).pipe(filter((c): c is Coords => c !== null));
+  /** Dirección: debounce + switchMap viven en GeocodingService.addressStream. */
+  private readonly addressState = toSignal(this.geocoding.addressStream(this.coords$), { initialValue: null });
+  /** Clima: una consulta por posición redondeada (~1 km); si el punto cambia, se cancela la anterior. */
+  private readonly weatherState = toSignal(
+    this.coords$.pipe(
+      distinctUntilChanged((a, b) => weatherKey(a) === weatherKey(b)),
+      switchMap((c) => {
+        const key = weatherKey(c);
+        return this.weather.currentFor(c.lat, c.lng).pipe(
+          map((w) => ({ key, loading: false, w })),
+          startWith({ key, loading: true, w: null }),
+        );
+      }),
+    ),
+    { initialValue: null },
+  );
+  /** Solo valen los resultados de la posición actual (descarta los de una posición anterior). */
+  private readonly currentAddress = computed(() => {
+    const s = this.addressState();
+    const c = this.queryCoords();
+    return s && c && s.key === coordsKey(c) ? s : null;
+  });
+  private readonly currentWeather = computed(() => {
+    const s = this.weatherState();
+    const c = this.queryCoords();
+    return s && c && s.key === weatherKey(c) ? s : null;
+  });
+  protected readonly showPlace = computed(() => this.editing() !== null || this.queryCoords() !== null);
+  /** Sin red y sin dirección ya resuelta (ni en caché) para esta posición: queda pendiente y no se envía address. */
+  protected readonly offlineNew = computed(
+    () => this.editing() === null && !this.network.online() && this.currentAddress()?.status !== 'ok',
+  );
+  protected readonly placeAddress = computed(() => {
+    const r = this.editing();
+    if (r) {
+      return r.address;
+    }
+    const s = this.currentAddress();
+    return s?.status === 'ok' ? s.address : null;
+  });
+  protected readonly placeAddressLoading = computed(
+    () => this.editing() === null && (this.currentAddress()?.status ?? 'loading') === 'loading',
+  );
+  protected readonly placeTemp = computed(() => {
+    const r = this.editing();
+    return r ? (r.tempC ?? null) : (this.currentWeather()?.w?.tempC ?? null);
+  });
+  protected readonly placeWeatherCode = computed(() => {
+    const r = this.editing();
+    return r ? (r.weatherCode ?? null) : (this.currentWeather()?.w?.weatherCode ?? null);
+  });
+  protected readonly placeIsDay = computed(() => this.currentWeather()?.w?.isDay ?? true);
+  protected readonly placeWeatherLoading = computed(
+    () => this.editing() === null && (this.currentWeather()?.loading ?? true),
+  );
   protected readonly accuracyDot = computed(() => {
     const loc = this.location();
     if (loc.status !== 'ok') {
@@ -451,33 +525,28 @@ export class QuickReportComponent implements OnInit {
     this.sending.set(true);
     try {
       if (editing) {
-        await new Promise<void>((resolve) => setTimeout(resolve, SEND_DELAY_MS));
         const photoUrl = this.currentPhotoUrl();
         this.savedPhotoUrl = photoUrl;
         const photoChanged = photoUrl !== editing.photoUrl;
-        const updated = this.store.update(editing.id, {
+        const { report: updated, synced } = await this.store.update(editing.id, {
           category,
           title: title.trim(),
           description,
           priority,
-          ...(photoChanged ? { photoUrl } : {}),
+          ...(photoChanged ? { photoUrl: photoUrl ?? null } : {}),
         });
         this.form.markAsPristine();
         if (updated) {
-          // La foto anterior del reporte ya no se usa: se libera tras guardar.
+          // El store ya copió la foto nueva a la cola: la ruta local y la foto anterior ya no se usan.
           if (photoChanged) {
             this.peripherals.releasePhoto(editing.photoUrl);
+            this.peripherals.releasePhoto(photoUrl);
           }
           void this.peripherals.success();
           void this.feedback.ok('Cambios guardados');
+          void synced;
           this.saved.emit(updated);
         }
-        return;
-      }
-      const online = this.online();
-      await new Promise<void>((resolve) => setTimeout(resolve, SEND_DELAY_MS));
-      if (generation !== this.generation) {
-        // Se descartó el borrador mientras se enviaba: no se crea nada.
         return;
       }
       const loc = this.location();
@@ -485,28 +554,51 @@ export class QuickReportComponent implements OnInit {
       const point = loc.status === 'locating' ? this.fallbackPoint() : loc;
       const photoUrl = this.currentPhotoUrl();
       this.savedPhotoUrl = photoUrl;
-      const report = this.store.addLocal({
-        category,
-        title,
-        description,
-        priority,
-        online,
-        lat: point.lat,
-        lng: point.lng,
-        accuracyM: loc.status === 'ok' ? loc.accuracyM : null,
-        ...(photoUrl ? { photoUrl } : {}),
-      });
+      // Enriquecimiento opcional: solo si ya llegó para la posición actual; si no, el store usa las coordenadas.
+      const addr = this.currentAddress();
+      const wx = this.currentWeather()?.w;
+      let created;
+      try {
+        created = await this.store.create({
+          category,
+          title,
+          description,
+          priority,
+          lat: point.lat,
+          lng: point.lng,
+          accuracyM: loc.status === 'ok' ? loc.accuracyM : null,
+          ...(photoUrl ? { photoUrl } : {}),
+          ...(addr?.status === 'ok' ? { address: addr.address } : {}),
+          ...(wx ? { tempC: wx.tempC, weatherCode: wx.weatherCode } : {}),
+        });
+      } catch (e) {
+        this.savedPhotoUrl = undefined;
+        void this.feedback.error(toApiError(e).message);
+        return;
+      }
+      const { report, synced } = created;
+      // La foto ya está copiada en el reporte: la ruta local se libera.
+      this.peripherals.releasePhoto(photoUrl);
+      if (generation !== this.generation) {
+        // Se descartó el borrador mientras se guardaba: no se toca el formulario.
+        return;
+      }
       void this.peripherals.success();
 
       // Nuevo reporte = siempre desde el mapa: el aviso va arriba, bajo la franja
       // de búsqueda, porque abajo están el panel y el FAB.
       const anchor = document.getElementById('map-top') ? 'map-top' : undefined;
       const opts = { position: 'top' as const, positionAnchor: anchor };
-      if (online) {
-        void this.feedback.ok(`Reporte enviado · #${report.folio}`, opts);
-      } else {
-        void this.feedback.pending('Guardado sin conexión · se enviará al volver la señal', opts);
-      }
+      // El aviso espera al resultado real: con red, «enviado» (ya con folio); sin red, «en cola» al instante.
+      void synced.then((outcome) => {
+        if (outcome.kind === 'sent') {
+          const folio = outcome.report?.folio;
+          void this.feedback.ok(folio ? `Reporte enviado · #${folio}` : 'Reporte enviado', opts);
+        } else if (outcome.kind === 'queued') {
+          void this.feedback.pending('Guardado sin conexión · se enviará al volver la señal', opts);
+        }
+        // 'failed': el store ya mostró el mensaje del servidor
+      });
 
       // La foto ya vive en el reporte: se quita del estado para que reset() no la libere.
       this.photo.set({ status: 'none' });

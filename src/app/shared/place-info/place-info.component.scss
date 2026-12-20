@@ -1,0 +1,94 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gr-space-2);
+  min-width: 0;
+}
+
+.pi-address {
+  display: flex;
+  align-items: center;
+  gap: var(--gr-space-2);
+  align-self: stretch;
+  margin: 0;
+  font-size: var(--gr-text-md);
+  font-weight: var(--gr-weight-medium);
+  line-height: var(--gr-leading-normal);
+  color: var(--gr-ink);
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+    color: var(--gr-ink-2);
+  }
+}
+
+.pi-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pi-muted {
+  color: var(--gr-ink-2);
+  font-style: italic;
+}
+
+.pi-skel-address {
+  width: 70%;
+  height: 16px;
+  margin: 0;
+  border-radius: var(--gr-radius-xs);
+}
+
+.pi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gr-space-2);
+  padding: var(--gr-space-1) var(--gr-space-3);
+  border-radius: var(--gr-radius-pill);
+  background: var(--gr-surface-2);
+  font-size: var(--gr-text-sm);
+  font-weight: var(--gr-weight-medium);
+  color: var(--gr-ink);
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+.pi-temp {
+  white-space: nowrap;
+}
+
+.pi-skel-chip {
+  width: 130px;
+  height: 16px;
+  margin: 0;
+  border-radius: var(--gr-radius-xs);
+}
+
+.pi-credit {
+  margin: 0;
+  font-size: var(--gr-text-xs);
+  color: var(--gr-ink-2);
+}
+
+/* Variante ficha: texto de dirección más grande y chip con más aire. */
+:host(.detail) {
+  .pi-address {
+    font-size: var(--gr-text-lg);
+  }
+
+  .pi-chip {
+    flex-wrap: wrap;
+    max-width: 100%;
+    padding: var(--gr-space-2) var(--gr-space-3);
+    font-size: var(--gr-text-md);
+    border-radius: var(--gr-radius-md);
+  }
+
+  .pi-cond {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,19 @@
+-- Datos de demostración: 14 reportes del centro de Santiago, a nombre de una cuenta del sistema
+-- (nadie puede editarlos ni borrarlos desde la app).
+insert into public.reports (folio, owner_id, category, title, description, status, priority, lat, lng, accuracy_m, address, created_at) values
+  ('GR-0415', 'sistema-georeporte', 'bache', 'Bache profundo frente al paradero', 'Bache de unos 40 cm de diámetro en la pista derecha. Los autos frenan de golpe al verlo.', 'en_revision', null, -33.4372, -70.6513, 8, 'Paseo Ahumada 120, Santiago', now() - interval '120 hours'),
+  ('GR-0416', 'sistema-georeporte', 'luminaria', 'Luminaria apagada hace una semana', 'El poste no enciende de noche y la cuadra queda muy oscura.', 'pendiente', null, -33.4401, -70.6489, 12, 'Calle Catedral 1050, Santiago', now() - interval '96 hours'),
+  ('GR-0417', 'sistema-georeporte', 'basural', 'Microbasural en esquina', 'Acumulación de escombros y bolsas de basura sobre la vereda.', 'pendiente', null, -33.4349, -70.6471, 10, 'Calle Bandera 345, Santiago', now() - interval '90 hours'),
+  ('GR-0418', 'sistema-georeporte', 'senaletica', 'Señal de pare caída', 'La señal de pare quedó doblada tras un choque y no se ve desde la calle.', 'resuelto', null, -33.4425, -70.6551, 15, 'Calle Moneda 1160, Santiago', now() - interval '200 hours'),
+  ('GR-0419', 'sistema-georeporte', 'fuga', 'Fuga de agua en la calzada', 'Sale agua continuamente desde una tapa de cámara y ya forma un charco grande.', 'en_revision', null, -33.4395, -70.6532, 9, 'Calle Huérfanos 835, Santiago', now() - interval '70 hours'),
+  ('GR-0420', 'sistema-georeporte', 'bache', 'Hundimiento en el paso de cebra', 'El pavimento se hundió justo en el cruce peatonal.', 'pendiente', null, -33.4361, -70.6562, 7, 'Calle Estado 85, Santiago', now() - interval '60 hours'),
+  ('GR-0421', 'sistema-georeporte', 'luminaria', 'Dos luminarias parpadeando', 'Dos postes seguidos parpadean durante toda la noche.', 'resuelto', null, -33.4331, -70.6528, 11, 'Calle Compañía 1214, Santiago', now() - interval '150 hours'),
+  ('GR-0422', 'sistema-georeporte', 'basural', 'Basura acumulada junto al contenedor', 'El contenedor está desbordado y hay bolsas en el suelo hace días.', 'en_revision', null, -33.4452, -70.6478, 14, 'Calle San Antonio 420, Santiago', now() - interval '48 hours'),
+  ('GR-0423', 'sistema-georeporte', 'senaletica', 'Letrero de calle ilegible', 'El letrero con el nombre de la calle está borrado por el sol y el óxido.', 'pendiente', null, -33.4386, -70.6442, 9, 'Calle Merced 710, Santiago', now() - interval '36 hours'),
+  ('GR-0424', 'sistema-georeporte', 'fuga', 'Humedad y agua saliendo de la vereda', 'Brota agua entre las baldosas de la vereda desde ayer.', 'pendiente', null, -33.4419, -70.6595, 13, 'Avenida Libertador Bernardo O’Higgins 1058, Santiago', now() - interval '26 hours'),
+  ('GR-0425', 'sistema-georeporte', 'bache', 'Bache junto a la solera', 'Bache largo pegado a la solera, peligroso para ciclistas.', 'en_revision', null, -33.4308, -70.6476, 8, 'Calle Agustinas 560, Santiago', now() - interval '14 hours'),
+  ('GR-0426', 'sistema-georeporte', 'luminaria', 'Poste sin luz en pasaje', 'El pasaje queda totalmente a oscuras desde las 19:00.', 'pendiente', null, -33.4364, -70.6445, 18, 'Pasaje Matte 12, Santiago', now() - interval '5 hours'),
+  ('GR-0427', 'sistema-georeporte', 'basural', 'Escombros en la vereda', 'Restos de una obra abandonados sobre la vereda, bloquean el paso.', 'pendiente', null, -33.4392, -70.6497, 20, 'Calle Monjitas 392, Santiago', now() - interval '3 hours'),
+  ('GR-0428', 'sistema-georeporte', 'fuga', 'Fuga en cañería junto al metro', 'Chorro de agua saliendo de una cañería a la vista, cerca de la entrada del metro.', 'pendiente', null, -33.4383, -70.6516, 16, 'Calle Puente 689, Santiago', now() - interval '2 hours')
+;
+select setval('public.report_folio_seq', 428);

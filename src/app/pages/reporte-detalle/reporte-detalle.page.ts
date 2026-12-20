@@ -13,10 +13,12 @@ import {
   NavController,
 } from '@ionic/angular';
 
+import { toApiError } from '../../core/http/api-error';
 import { STATUS_META } from '../../core/models/report-meta';
 import type { Report } from '../../core/models/report.model';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { ReportsStore } from '../../core/state/reports.store';
+import { formatFolio } from '../../core/utils/format';
 import { popOrElse } from '../../core/utils/navigation';
 import { ReportDetailComponent } from '../../shared/report-detail/report-detail.component';
 
@@ -45,6 +47,12 @@ export class ReporteDetallePage {
   private readonly outlet = inject(IonRouterOutlet, { optional: true });
 
   protected readonly report = computed(() => this.store.byId(this.id()));
+  /** Solo el autor edita, cambia el estado o borra; el resto ve la ficha de solo lectura. */
+  protected readonly mine = computed(() => {
+    const r = this.report();
+    return r !== undefined && this.store.isMine(r);
+  });
+  protected readonly formatFolio = formatFolio;
   /** Evita abrir una segunda alerta u hoja con un doble toque. */
   protected readonly busy = signal(false);
 
@@ -55,6 +63,9 @@ export class ReporteDetallePage {
   }
 
   protected edit(): void {
+    if (!this.mine()) {
+      return;
+    }
     void this.router.navigate(['/reporte', this.id(), 'editar']);
   }
 
@@ -68,8 +79,9 @@ export class ReporteDetallePage {
       if (status === null || status === r.status) {
         return;
       }
-      this.store.setStatus(r.id, status);
+      const { synced } = await this.store.setStatus(r.id, status);
       void this.feedback.ok(`Estado: ${STATUS_META[status].label}`);
+      void synced;
     } finally {
       this.busy.set(false);
     }
@@ -90,7 +102,7 @@ export class ReporteDetallePage {
     this.busy.set(true);
     try {
       const ok = await this.feedback.confirmDestructive({
-        header: `¿Eliminar #${r.folio}?`,
+        header: r.folio ? `¿Eliminar #${r.folio}?` : '¿Eliminar este reporte?',
         message: 'Esta acción no se puede deshacer.',
         confirmText: 'Eliminar',
       });
@@ -99,7 +111,7 @@ export class ReporteDetallePage {
       }
       // se navega antes de borrar para no mostrar un instante «No encontramos este reporte»
       await popOrElse(this.outlet, () => this.nav.navigateRoot('/tabs/reportes'));
-      this.store.remove(r.id);
+      await this.store.remove(r.id);
       void this.feedback.ok('Reporte eliminado');
     } finally {
       this.busy.set(false);
@@ -107,11 +119,15 @@ export class ReporteDetallePage {
   }
 
   protected async retry(id: string): Promise<void> {
-    const result = await this.store.retry(id);
-    if (result === 'offline') {
-      void this.feedback.pending('Sin conexión: se reintentará al volver la señal');
-    } else if (result === 'ok') {
-      void this.feedback.ok('Reporte enviado');
+    try {
+      const result = await this.store.retry(id);
+      if (result === 'offline') {
+        void this.feedback.pending('Sin conexión: se reintentará al volver la señal');
+      } else if (result === 'ok') {
+        void this.feedback.ok('Reporte enviado');
+      }
+    } catch (e) {
+      void this.feedback.error(toApiError(e).message);
     }
   }
 }

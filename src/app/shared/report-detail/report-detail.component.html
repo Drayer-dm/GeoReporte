@@ -53,7 +53,14 @@
   <dl class="detail__facts">
     <div class="fact">
       <dt><ion-icon name="location-outline" aria-hidden="true"></ion-icon>Dirección</dt>
-      <dd>{{ report().address }}</dd>
+      <dd>
+        <gr-place-info
+          variant="detail"
+          [address]="report().address"
+          [tempC]="report().tempC ?? null"
+          [weatherCode]="report().weatherCode ?? null"
+        />
+      </dd>
     </div>
     <div class="fact">
       <dt><ion-icon name="navigate-outline" aria-hidden="true"></ion-icon>Coordenadas</dt>
@@ -90,6 +97,13 @@
     <h3 class="gr-overline">Descripción</h3>
     <p class="gr-body">{{ report().description }}</p>
   </section>
+
+  @if (foreign()) {
+    <p class="gr-meta detail__foreign">
+      <ion-icon name="person-circle-outline" aria-hidden="true"></ion-icon>
+      Reportado por otra persona
+    </p>
+  }
 
   <div class="detail__actions">
     <ng-content select="[detailActions]"></ng-content>

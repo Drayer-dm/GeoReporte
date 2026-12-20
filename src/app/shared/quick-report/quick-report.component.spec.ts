@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
+import { AUTH_SESSION } from '../../core/auth/auth-session';
 import { REPORT_DATA_SOURCE } from '../../core/data/report-data-source';
 import { FeedbackService } from '../../core/services/feedback.service';
 import {
@@ -11,6 +14,7 @@ import {
   type PhotoResult,
   type PositionResult,
 } from '../../core/services/peripherals.service';
+import { NetworkStatus } from '../../core/state/network-status';
 import { ReportsStore } from '../../core/state/reports.store';
 
 import { QuickReportComponent } from './quick-report.component';
@@ -41,6 +45,8 @@ interface Internals {
   location: () => { status: string; source?: string | null; reason?: string | null };
   capture: (source: 'camera' | 'gallery') => Promise<void>;
   refreshLocation: () => Promise<void>;
+  selectCategory: (c: 'bache') => void;
+  submit: () => Promise<void>;
 }
 
 describe('QuickReportComponent', () => {
@@ -72,6 +78,17 @@ describe('QuickReportComponent', () => {
       imports: [QuickReportComponent],
       providers: [
         { provide: REPORT_DATA_SOURCE, useValue: { list: () => of([]) } },
+        {
+          provide: AUTH_SESSION,
+          useValue: {
+            ready: signal(true),
+            user: signal({ uid: 'u1', email: null, displayName: null }),
+            whenReady: () => Promise.resolve(),
+            idToken: () => Promise.resolve(null),
+          },
+        },
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: PeripheralsService, useValue: peripherals },
         { provide: FeedbackService, useValue: feedback },
       ],
@@ -176,5 +193,51 @@ describe('QuickReportComponent', () => {
     TestBed.inject(ReportsStore).mapCenter.set({ lat: 3, lng: 4 });
     await c.refreshLocation();
     expect(c.location()).toMatchObject({ status: 'fallback', source: 'mapCenter', lat: 3, lng: 4 });
+  });
+
+  it('envía address, tempC y weatherCode al store al guardar', async () => {
+    peripherals.takeEvidencePhoto.mockResolvedValue({ status: 'cancelled' });
+    peripherals.getPosition.mockResolvedValue(positionOk);
+    const http = TestBed.inject(HttpTestingController);
+    const createSpy = vi
+      .spyOn(TestBed.inject(ReportsStore), 'create')
+      .mockResolvedValue({ report: { id: 'r' }, synced: Promise.resolve({ kind: 'queued' }) } as never);
+    const { c } = create();
+    await vi.waitFor(() => expect(c.location().status).toBe('ok'));
+
+    await vi.waitFor(
+      () =>
+        http
+          .expectOne((r) => r.url.startsWith('https://nominatim.openstreetmap.org/reverse'))
+          .flush({
+            address: { road: 'Merced', house_number: '350', suburb: 'Santiago' },
+          }),
+      { timeout: 3000 },
+    );
+    http
+      .expectOne((r) => r.url.startsWith('https://api.open-meteo.com/v1/forecast'))
+      .flush({ current: { temperature_2m: 14, weather_code: 3, is_day: 1 } });
+    await Promise.resolve();
+
+    c.selectCategory('bache');
+    await c.submit();
+
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ address: 'Merced 350, Santiago', tempC: 14, weatherCode: 3 }),
+    );
+  });
+
+  it('sin red no consulta y muestra «Dirección pendiente»', async () => {
+    TestBed.inject(NetworkStatus).realOnline.set(false);
+    peripherals.takeEvidencePhoto.mockResolvedValue({ status: 'cancelled' });
+    peripherals.getPosition.mockResolvedValue(positionOk);
+    const http = TestBed.inject(HttpTestingController);
+    const { fixture, c } = create();
+    await vi.waitFor(() => expect(c.location().status).toBe('ok'));
+    await new Promise((r) => setTimeout(r, 900));
+    fixture.detectChanges();
+
+    http.expectNone(() => true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Dirección pendiente: sin conexión');
   });
 });

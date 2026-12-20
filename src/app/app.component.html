@@ -1,10 +1,22 @@
 <ion-app>
-  <ion-menu contentId="main-content" type="overlay">
+  <ion-menu contentId="main-content" type="overlay" [disabled]="!session.user()">
     <ion-content>
       <div class="menu-brand">
         <span class="menu-brand__name">GeoReporte</span>
         <span class="gr-mono gr-meta">v0.1</span>
       </div>
+
+      @if (session.user(); as u) {
+        <div class="menu-user">
+          <ion-icon name="person-circle-outline" class="menu-user__icon" aria-hidden="true"></ion-icon>
+          <div class="menu-user__text">
+            <span class="menu-user__name">{{ u.displayName || u.email }}</span>
+            @if (u.displayName && u.email) {
+              <span class="gr-meta menu-user__email">{{ u.email }}</span>
+            }
+          </div>
+        </div>
+      }
 
       <ion-list lines="full">
         <ion-list-header><span class="gr-overline">Filtros rápidos</span></ion-list-header>
@@ -31,7 +43,10 @@
             }
           </ion-button>
           <p class="gr-meta">
-            Última sincronización <span class="gr-mono">{{ lastSyncText() }}</span>
+            @if (connectivity.lastSync()) {
+              Última sincronización
+            }
+            <span class="gr-mono">{{ lastSyncText() }}</span>
           </p>
         </div>
       </ion-list>
@@ -72,6 +87,10 @@
             <ion-label>Acerca de GeoReporte</ion-label>
           </ion-item>
         </ion-menu-toggle>
+        <ion-item button detail="false" (click)="logout()">
+          <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+          <ion-label>Cerrar sesión</ion-label>
+        </ion-item>
       </ion-list>
     </ion-content>
   </ion-menu>

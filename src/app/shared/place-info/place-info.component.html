@@ -1,0 +1,41 @@
+<p class="pi-address" aria-live="polite">
+  @if (!isDetail()) {
+    <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+  }
+  @if (addressLoading()) {
+    <ion-skeleton-text [animated]="true" class="pi-skel-address" aria-label="Buscando dirección"></ion-skeleton-text>
+  } @else if (realAddress()) {
+    <span class="pi-text">{{ realAddress() }}</span>
+  } @else if (coordsOnly()) {
+    <span class="pi-text pi-muted">Sin dirección (solo coordenadas)</span>
+  } @else {
+    <span class="pi-text pi-muted">Dirección no disponible</span>
+  }
+</p>
+
+@if (weatherLoading()) {
+  <div class="pi-chip" aria-label="Cargando clima">
+    <ion-skeleton-text [animated]="true" class="pi-skel-chip"></ion-skeleton-text>
+  </div>
+} @else if (hasWeather()) {
+  <div class="pi-chip">
+    <ion-icon [name]="meta().icon" aria-hidden="true"></ion-icon>
+    <span class="gr-mono pi-temp">{{ temp() }}&nbsp;°C</span>
+    <span class="pi-sep" aria-hidden="true">·</span>
+    <span class="pi-cond">{{ meta().label }}</span>
+  </div>
+}
+
+@if (showCredit()) {
+  <p class="pi-credit">
+    @if (showAddressCredit()) {
+      <span>Dirección © OpenStreetMap</span>
+    }
+    @if (showAddressCredit() && showWeatherCredit()) {
+      <span aria-hidden="true"> · </span>
+    }
+    @if (showWeatherCredit()) {
+      <span>Clima Open-Meteo</span>
+    }
+  </p>
+}

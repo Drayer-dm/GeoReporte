@@ -11,6 +11,7 @@ describe('ReportRowComponent', () => {
     const report: ReportWithDistance = {
       id: '1',
       folio: 'GR-0001',
+      ownerId: 'sistema-georeporte',
       category: 'bache',
       title: 'Bache grande',
       description: '',

@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
+import { AUTH_SESSION } from '../auth/auth-session';
 import { REPORT_DATA_SOURCE } from '../data/report-data-source';
 
 import { ConnectivityStore } from './connectivity.store';
@@ -11,7 +13,18 @@ describe('NetworkStatus', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: REPORT_DATA_SOURCE, useValue: { list: () => of([]) } }],
+      providers: [
+        { provide: REPORT_DATA_SOURCE, useValue: { list: () => of([]) } },
+        {
+          provide: AUTH_SESSION,
+          useValue: {
+            ready: signal(true),
+            user: signal({ uid: 'u1', email: null, displayName: null }),
+            whenReady: () => Promise.resolve(),
+            idToken: () => Promise.resolve(null),
+          },
+        },
+      ],
     });
     status = TestBed.inject(NetworkStatus);
   });

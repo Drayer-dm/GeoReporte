@@ -1,0 +1,86 @@
+<ion-content>
+  <main class="auth">
+    <header class="auth-brand">
+      <span class="auth-brand__seal" aria-hidden="true"><ion-icon name="location-outline"></ion-icon></span>
+      <div class="auth-brand__text">
+        <h1 class="gr-title-xl">GeoReporte</h1>
+        <p class="gr-meta">Reporta incidencias de tu barrio</p>
+      </div>
+    </header>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2 class="gr-headline auth-title">Iniciar sesión</h2>
+
+      @if (!network.online()) {
+      <p class="auth-note" role="status">
+        <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+        Necesitas conexión para entrar
+      </p>
+      }
+
+      <ion-input
+        formControlName="email"
+        type="email"
+        label="Correo"
+        labelPlacement="stacked"
+        autocomplete="email"
+        inputmode="email"
+        enterkeyhint="next"
+        placeholder="tu@correo.com"
+        [errorText]="emailError()"
+      ></ion-input>
+
+      <ion-input
+        class="gr-input--trailing"
+        formControlName="password"
+        [type]="showPassword() ? 'text' : 'password'"
+        label="Contraseña"
+        labelPlacement="stacked"
+        autocomplete="current-password"
+        enterkeyhint="go"
+        [errorText]="passwordError()"
+      >
+        <ion-button
+          slot="end"
+          fill="clear"
+          type="button"
+          class="auth-eye"
+          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="showPassword()"
+          (click)="showPassword.set(!showPassword())"
+        >
+          <ion-icon
+            slot="icon-only"
+            [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
+            aria-hidden="true"
+          ></ion-icon>
+        </ion-button>
+      </ion-input>
+
+      @if (serverError(); as msg) {
+      <p class="auth-error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        {{ msg }}
+      </p>
+      }
+
+      <ion-button expand="block" class="gr-cta" type="submit" [disabled]="sending() || !network.online()">
+        @if (sending()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+        Entrando… } @else {
+        <ion-icon slot="start" name="log-in-outline" aria-hidden="true"></ion-icon>
+        Entrar }
+      </ion-button>
+    </form>
+
+    <nav class="auth-links" aria-label="Más opciones">
+      <ion-button fill="clear" size="small" type="button" class="auth-link" (click)="forgotPassword()">
+        ¿Olvidaste tu contraseña?
+      </ion-button>
+      <ion-button fill="clear" size="small" class="auth-link" routerLink="/registro">
+        <ion-icon slot="start" name="person-add-outline" aria-hidden="true"></ion-icon>
+        Crear cuenta
+      </ion-button>
+    </nav>
+  </main>
+</ion-content>

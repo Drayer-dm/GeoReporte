@@ -4,6 +4,7 @@ import { IonBadge, IonButton, IonIcon, IonSpinner } from '@ionic/angular';
 import { CATEGORY_META, PRIORITY_META, STATUS_META } from '../../core/models/report-meta';
 import type { Report } from '../../core/models/report.model';
 import { formatCoords, formatDistance, formatRelative } from '../../core/utils/format';
+import { PlaceInfoComponent } from '../place-info/place-info.component';
 
 /**
  * Ficha completa de un reporte: evidencia fotográfica, estado, ubicación y
@@ -15,7 +16,7 @@ import { formatCoords, formatDistance, formatRelative } from '../../core/utils/f
   selector: 'gr-report-detail',
   templateUrl: 'report-detail.component.html',
   styleUrl: 'report-detail.component.scss',
-  imports: [IonBadge, IonButton, IonIcon, IonSpinner],
+  imports: [IonBadge, IonButton, IonIcon, IonSpinner, PlaceInfoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportDetailComponent {
@@ -24,6 +25,8 @@ export class ReportDetailComponent {
   readonly retry = output<void>();
   /** Hay un reintento en curso: deshabilita el botón y muestra el spinner. */
   readonly retrying = input(false);
+  /** El reporte es de otra persona: se muestra una nota de solo lectura. */
+  readonly foreign = input(false);
 
   protected readonly category = computed(() => CATEGORY_META[this.report().category]);
   protected readonly status = computed(() => STATUS_META[this.report().status]);

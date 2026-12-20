@@ -57,6 +57,7 @@
     @for (r of store.visible(); track r.id) {
     <ion-item-sliding #sliding>
       <gr-report-row [report]="r" (pick)="open(r.id)"></gr-report-row>
+      @if (store.isMine(r)) {
       <ion-item-options side="end">
         <ion-item-option color="dark" [expandable]="false" (click)="edit(r.id, sliding)">
           <ion-icon slot="top" name="create-outline" aria-hidden="true"></ion-icon>
@@ -67,6 +68,7 @@
           Eliminar
         </ion-item-option>
       </ion-item-options>
+      }
     </ion-item-sliding>
     }
   </ion-list>

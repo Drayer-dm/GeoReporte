@@ -39,6 +39,7 @@ import { FeedbackService } from '../../core/services/feedback.service';
 import { PeripheralsService } from '../../core/services/peripherals.service';
 import { ConnectivityStore } from '../../core/state/connectivity.store';
 import { ALL_STATUSES, ReportsStore } from '../../core/state/reports.store';
+import { formatFolio, formatLastSync } from '../../core/utils/format';
 import { BottomSheetComponent, type SheetSnap } from '../../shared/bottom-sheet/bottom-sheet.component';
 import { CategoryChipsComponent } from '../../shared/category-chips/category-chips.component';
 import { QuickReportComponent } from '../../shared/quick-report/quick-report.component';
@@ -119,6 +120,7 @@ export class MapaPage {
     return status === 'denied' || status === 'unavailable';
   });
   protected readonly categoryMeta = CATEGORY_META;
+  protected readonly formatFolio = formatFolio;
   private readonly quickReport = viewChild(QuickReportComponent);
 
   private readonly mapEl = viewChild.required<ElementRef<HTMLElement>>('map');
@@ -352,9 +354,7 @@ export class MapaPage {
   }
 
   protected lastSyncText(): string {
-    return this.connectivity
-      .lastSync()
-      .toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return formatLastSync(this.connectivity.lastSync());
   }
 
   protected onQuery(event: Event): void {

@@ -43,19 +43,23 @@
   <div class="gr-empty">
     <ion-icon class="gr-empty__icon" name="checkmark-circle-outline"></ion-icon>
     <h2 class="gr-empty__title">Todo sincronizado</h2>
-    <p class="gr-empty__text">Última sincronización <span class="gr-mono">{{ lastSyncText() }}</span></p>
+    <p class="gr-empty__text">
+      @if (connectivity.lastSync()) { Última sincronización } <span class="gr-mono">{{ lastSyncText() }}</span>
+    </p>
   </div>
   } @else {
   <div class="cards">
-    @for (r of connectivity.queue(); track r.id) {
-    <article class="gr-card card" [class.gr-card--pending]="r.sync === 'pendiente'">
+    @for (e of connectivity.queue(); track e.id) { @let r = e.report;
+    <article class="gr-card card" [class.gr-card--pending]="e.sync === 'pendiente'">
       <div class="card__top">
-        <span class="gr-mono gr-meta">#{{ r.folio }}</span>
+        <span class="gr-mono gr-meta">{{ formatFolio(r.folio) }}</span>
         <span class="gr-meta">{{ formatRelative(r.createdAt) }}</span>
       </div>
       <h2 class="gr-headline">
+        @if (e.kind === 'delete') { {{ r.title }} } @else {
         <!-- el enlace se estira sobre toda la tarjeta (::after) -->
         <a class="card__link" [routerLink]="['/reporte', r.id]">{{ r.title }}</a>
+        }
       </h2>
       <span class="gr-cat" [class]="'gr-cat ' + categoryMeta[r.category].cssClass">
         {{ categoryMeta[r.category].label }}
@@ -65,10 +69,10 @@
       }
       <div class="card__bottom">
         <span class="card__state">
-          <span class="gr-dot" [class]="syncMeta[r.sync].cssClass"></span>
-          <span class="gr-meta">{{ syncMeta[r.sync].label }}</span>
+          <span class="gr-dot" [class]="syncMeta[e.sync].cssClass"></span>
+          <span class="gr-meta">{{ kindLabel(e.kind) }} · {{ syncMeta[e.sync].label }}</span>
         </span>
-        @if (r.sync === 'error') {
+        @if (e.sync === 'error') {
         <ion-button
           class="card__retry"
           size="small"
@@ -84,7 +88,9 @@
         </ion-button>
         }
       </div>
-      @if (r.sync === 'pendiente') {
+      @if (e.error) {
+      <p class="gr-meta card__hint" role="alert">{{ e.error }}</p>
+      } @else if (e.sync === 'pendiente') {
       <p class="gr-meta card__hint">{{ connectivity.online() ? 'Listo para enviar' : 'Esperando señal' }}</p>
       }
     </article>

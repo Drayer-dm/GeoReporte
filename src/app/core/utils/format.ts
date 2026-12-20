@@ -32,6 +32,16 @@ export function formatRelative(iso: string, now: Date = new Date()): string {
   return `hace ${d} días`;
 }
 
+/** Folio para mostrar: el servidor lo asigna al recibir el reporte, mientras tanto no hay. */
+export function formatFolio(folio: string): string {
+  return folio ? `#${folio}` : 'Folio por asignar';
+}
+
+/** Hora de la última sincronización, o «Aún sin sincronizar» si todavía no hubo ninguna. */
+export function formatLastSync(d: Date | null): string {
+  return d ? formatTime(d) : 'Aún sin sincronizar';
+}
+
 /** «1 reporte enviado» / «3 reportes enviados». */
 export function formatSentCount(n: number): string {
   return n === 1 ? '1 reporte enviado' : `${n} reportes enviados`;

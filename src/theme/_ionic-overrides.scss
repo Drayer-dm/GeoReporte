@@ -568,6 +568,26 @@ ion-textarea.sc-ion-textarea-md-h .native-wrapper.sc-ion-textarea-md {
   padding-bottom: 12px;
 }
 
+/* Campo con acción al final (p. ej. mostrar contraseña): Ionic 9 deja el slot "end" fuera de la
+   caja rellena; se superpone dentro para que todos los campos midan lo mismo. */
+ion-input.gr-input--trailing.sc-ion-input-md-h .input-wrapper.sc-ion-input-md {
+  position: relative;
+}
+
+ion-input.gr-input--trailing.sc-ion-input-md-h .native-wrapper.sc-ion-input-md {
+  padding-inline-end: 48px;
+}
+
+ion-input.gr-input--trailing.sc-ion-input-md-h .input-end.sc-ion-input-md {
+  position: absolute;
+  inset-inline-end: 2px;
+  bottom: 2px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
 ion-input.has-focus.sc-ion-input-md-h .native-wrapper.sc-ion-input-md,
 ion-textarea.has-focus.sc-ion-textarea-md-h .native-wrapper.sc-ion-textarea-md {
   border-color: var(--gr-accent-pressed);

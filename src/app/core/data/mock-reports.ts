@@ -10,6 +10,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '1',
     folio: 'GR-0415',
+    ownerId: 'sistema-georeporte',
     category: 'bache',
     title: 'Bache profundo frente al paradero',
     description: 'Bache de unos 40 cm de diámetro en la pista derecha. Los autos frenan de golpe al verlo.',
@@ -24,6 +25,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '2',
     folio: 'GR-0416',
+    ownerId: 'sistema-georeporte',
     category: 'luminaria',
     title: 'Luminaria apagada hace una semana',
     description: 'El poste no enciende de noche y la cuadra queda muy oscura.',
@@ -38,6 +40,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '3',
     folio: 'GR-0417',
+    ownerId: 'sistema-georeporte',
     category: 'basural',
     title: 'Microbasural en esquina',
     description: 'Acumulación de escombros y bolsas de basura sobre la vereda.',
@@ -52,6 +55,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '4',
     folio: 'GR-0418',
+    ownerId: 'sistema-georeporte',
     category: 'senaletica',
     title: 'Señal de pare caída',
     description: 'La señal de pare quedó doblada tras un choque y no se ve desde la calle.',
@@ -66,6 +70,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '5',
     folio: 'GR-0419',
+    ownerId: 'sistema-georeporte',
     category: 'fuga',
     title: 'Fuga de agua en la calzada',
     description: 'Sale agua continuamente desde una tapa de cámara y ya forma un charco grande.',
@@ -80,6 +85,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '6',
     folio: 'GR-0420',
+    ownerId: 'sistema-georeporte',
     category: 'bache',
     title: 'Hundimiento en el paso de cebra',
     description: 'El pavimento se hundió justo en el cruce peatonal.',
@@ -94,6 +100,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '7',
     folio: 'GR-0421',
+    ownerId: 'sistema-georeporte',
     category: 'luminaria',
     title: 'Dos luminarias parpadeando',
     description: 'Dos postes seguidos parpadean durante toda la noche.',
@@ -108,6 +115,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '8',
     folio: 'GR-0422',
+    ownerId: 'sistema-georeporte',
     category: 'basural',
     title: 'Basura acumulada junto al contenedor',
     description: 'El contenedor está desbordado y hay bolsas en el suelo hace días.',
@@ -122,6 +130,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '9',
     folio: 'GR-0423',
+    ownerId: 'sistema-georeporte',
     category: 'senaletica',
     title: 'Letrero de calle ilegible',
     description: 'El letrero con el nombre de la calle está borrado por el sol y el óxido.',
@@ -136,6 +145,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '10',
     folio: 'GR-0424',
+    ownerId: 'sistema-georeporte',
     category: 'fuga',
     title: 'Humedad y agua saliendo de la vereda',
     description: 'Brota agua entre las baldosas de la vereda desde ayer.',
@@ -150,6 +160,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '11',
     folio: 'GR-0425',
+    ownerId: 'sistema-georeporte',
     category: 'bache',
     title: 'Bache junto a la solera',
     description: 'Bache largo pegado a la solera, peligroso para ciclistas.',
@@ -164,6 +175,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '12',
     folio: 'GR-0426',
+    ownerId: 'sistema-georeporte',
     category: 'luminaria',
     title: 'Poste sin luz en pasaje',
     description: 'El pasaje queda totalmente a oscuras desde las 19:00.',
@@ -178,6 +190,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '13',
     folio: 'GR-0427',
+    ownerId: 'sistema-georeporte',
     category: 'basural',
     title: 'Escombros en la vereda',
     description: 'Restos de una obra abandonados sobre la vereda, bloquean el paso.',
@@ -192,6 +205,7 @@ export const MOCK_REPORTS: Report[] = [
   {
     id: '14',
     folio: 'GR-0428',
+    ownerId: 'sistema-georeporte',
     category: 'fuga',
     title: 'Fuga en cañería junto al metro',
     description: 'Chorro de agua saliendo de una cañería a la vista, cerca de la entrada del metro.',

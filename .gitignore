@@ -77,3 +77,9 @@ Thumbs.db
 
 # Configuración local de herramientas (Claude Code / launch.json)
 /.claude
+
+# Configuración local con claves de cliente (ver .env.example)
+.env
+.env.*
+!.env.example
+/src/environments/env.generated.ts

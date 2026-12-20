@@ -1,10 +1,22 @@
 import type { Routes } from '@angular/router';
 
+import { authGuard, guestGuard } from './core/auth/auth.guards';
 import { unsavedChangesGuard } from './pages/reporte-editar/unsaved-changes.guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'registro',
+    loadComponent: () => import('./pages/registro/registro.page').then((m) => m.RegistroPage),
+    canActivate: [guestGuard],
+  },
+  {
     path: 'tabs',
+    canActivate: [authGuard],
     loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),
     children: [
       {
@@ -24,15 +36,18 @@ export const routes: Routes = [
   },
   {
     path: 'reporte/:id',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/reporte-detalle/reporte-detalle.page').then((m) => m.ReporteDetallePage),
   },
   {
     path: 'reporte/:id/editar',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/reporte-editar/reporte-editar.page').then((m) => m.ReporteEditarPage),
     canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'guia-visual',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/guia-visual/guia-visual.page').then((m) => m.GuiaVisualPage),
   },
   { path: '', redirectTo: 'tabs/mapa', pathMatch: 'full' },

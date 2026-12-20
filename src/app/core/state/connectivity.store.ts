@@ -11,9 +11,11 @@ export class ConnectivityStore {
 
   readonly online = this.network.online;
   readonly simulatedOffline = this.network.simulatedOffline;
-  readonly lastSync = signal(new Date(2026, 11, 18, 10, 42));
+  /** Última respuesta correcta del servidor (carga o envío); null = aún sin sincronizar. */
+  readonly lastSync = this.reportsStore.lastSyncAt;
   readonly syncing = signal(false);
-  readonly queue = computed(() => this.reportsStore.reports().filter((r) => r.sync !== 'sincronizado'));
+  /** La cola real del store: reportes con operaciones pendientes o rechazadas. */
+  readonly queue = this.reportsStore.queue;
   readonly queueCount = computed(() => this.queue().length);
   readonly canSync = computed(() => this.online() && this.queueCount() > 0 && !this.syncing());
 
@@ -22,7 +24,7 @@ export class ConnectivityStore {
     this.network.simulatedOffline.set(!value);
   }
 
-  /** Envía la cola (simulado) y guarda la hora. Devuelve cuántos reportes se enviaron. */
+  /** Envía la cola. Devuelve cuántos reportes se enviaron. */
   async syncNow(): Promise<number> {
     if (this.syncing()) {
       return 0;
@@ -30,7 +32,6 @@ export class ConnectivityStore {
     this.syncing.set(true);
     try {
       const count = await this.reportsStore.syncPending();
-      this.lastSync.set(new Date());
       return count;
     } finally {
       this.syncing.set(false);

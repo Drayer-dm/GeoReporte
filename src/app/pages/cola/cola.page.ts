@@ -14,11 +14,12 @@ import {
   type RefresherCustomEvent,
 } from '@ionic/angular';
 
+import { toApiError } from '../../core/http/api-error';
 import { CATEGORY_META, SYNC_META } from '../../core/models/report-meta';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { ConnectivityStore } from '../../core/state/connectivity.store';
-import { ReportsStore } from '../../core/state/reports.store';
-import { formatRelative, formatSentCount, formatTime } from '../../core/utils/format';
+import { type QueueEntry, ReportsStore } from '../../core/state/reports.store';
+import { formatFolio, formatRelative, formatLastSync, formatSentCount } from '../../core/utils/format';
 
 @Component({
   selector: 'app-cola',
@@ -45,6 +46,11 @@ export class ColaPage {
   protected readonly categoryMeta = CATEGORY_META;
   protected readonly syncMeta = SYNC_META;
   protected readonly formatRelative = formatRelative;
+  protected readonly formatFolio = formatFolio;
+
+  protected kindLabel(kind: QueueEntry['kind']): string {
+    return kind === 'create' ? 'Nuevo' : kind === 'update' ? 'Cambios' : 'Eliminación';
+  }
 
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
 
@@ -53,7 +59,7 @@ export class ColaPage {
   }
 
   protected lastSyncText(): string {
-    return formatTime(this.connectivity.lastSync());
+    return formatLastSync(this.connectivity.lastSync());
   }
 
   protected async sync(): Promise<void> {
@@ -65,8 +71,8 @@ export class ColaPage {
       if (n > 0) {
         void this.feedback.ok(formatSentCount(n));
       }
-    } catch {
-      void this.feedback.error('No se pudo sincronizar');
+    } catch (e) {
+      void this.feedback.error(toApiError(e).message);
     }
   }
 
@@ -93,8 +99,9 @@ export class ColaPage {
         // el botón desaparece de la cola: el foco pasa al resumen para no perderlo
         this.summary()?.nativeElement.focus();
       }
-    } catch {
-      void this.feedback.error('No se pudo reenviar el reporte');
+      // 'error': el store ya mostró el mensaje del servidor
+    } catch (e) {
+      void this.feedback.error(toApiError(e).message);
     }
   }
 }

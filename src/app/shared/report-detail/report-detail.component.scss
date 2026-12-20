@@ -114,3 +114,9 @@
   gap: var(--gr-space-3);
   padding-top: var(--gr-space-2);
 }
+
+.detail__foreign {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gr-space-2);
+}

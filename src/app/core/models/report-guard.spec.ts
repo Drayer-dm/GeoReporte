@@ -5,6 +5,7 @@ import { parseReports } from './report-guard';
 const base = {
   id: '1',
   folio: 'GR-0001',
+  ownerId: 'uid-1',
   category: 'bache',
   title: 'Bache',
   description: '',
@@ -39,6 +40,18 @@ describe('parseReports', () => {
   it('descarta lo que no es un array', () => {
     expect(parseReports(null)).toEqual({ valid: [], discarded: 0 });
     expect(parseReports({})).toEqual({ valid: [], discarded: 0 });
+  });
+
+  it('acepta folio vacío solo si el reporte aún no está sincronizado', () => {
+    expect(parseReports([{ ...base, folio: '', sync: 'pendiente' }]).valid.length).toBe(1);
+    expect(parseReports([{ ...base, folio: '', sync: 'error' }]).valid.length).toBe(1);
+    expect(parseReports([{ ...base, folio: '', sync: 'sincronizado' }]).discarded).toBe(1);
+  });
+
+  it('acepta una dirección vacía (hasta 300) y descarta una más larga', () => {
+    expect(parseReports([{ ...base, address: '' }]).valid.length).toBe(1);
+    expect(parseReports([{ ...base, address: 'x'.repeat(300) }]).valid.length).toBe(1);
+    expect(parseReports([{ ...base, address: 'x'.repeat(301) }]).discarded).toBe(1);
   });
 
   it('descarta registros inválidos y cuenta los descartados', () => {

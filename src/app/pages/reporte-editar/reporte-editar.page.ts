@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   IonButton,
   IonButtons,
@@ -13,6 +14,7 @@ import {
 
 import { FeedbackService } from '../../core/services/feedback.service';
 import { ReportsStore } from '../../core/state/reports.store';
+import { formatFolio } from '../../core/utils/format';
 import { popOrElse } from '../../core/utils/navigation';
 import { QuickReportComponent } from '../../shared/quick-report/quick-report.component';
 
@@ -29,10 +31,12 @@ export class ReporteEditarPage implements HasUnsavedChanges {
   private readonly store = inject(ReportsStore);
   private readonly feedback = inject(FeedbackService);
   private readonly nav = inject(NavController);
+  private readonly router = inject(Router);
   private readonly outlet = inject(IonRouterOutlet, { optional: true });
   private readonly form = viewChild(QuickReportComponent);
 
   protected readonly report = computed(() => this.store.byId(this.id()));
+  protected readonly formatFolio = formatFolio;
   /** Evita abrir dos confirmaciones o dos navegaciones por un doble toque. */
   protected readonly busy = signal(false);
   private confirming = false;
@@ -41,6 +45,16 @@ export class ReporteEditarPage implements HasUnsavedChanges {
     if (this.store.reports().length === 0) {
       this.store.load();
     }
+    // Solo el autor edita: quien llega a la ruta de un reporte ajeno vuelve a la ficha con un aviso.
+    effect(() => {
+      const r = this.report();
+      if (r && !this.store.isMine(r)) {
+        untracked(() => {
+          void this.feedback.error('Solo puedes editar tus propios reportes');
+          void this.router.navigate(['/reporte', r.id], { replaceUrl: true });
+        });
+      }
+    });
   }
 
   /** Lo consulta el guard canDeactivate en toda salida de la página. */

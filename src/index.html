@@ -6,6 +6,16 @@
 
     <base href="/" />
 
+    <!--
+      Política de seguridad de contenido: solo se ejecuta JavaScript propio y la app solo habla con
+      los servicios que usa (Supabase, Firebase Auth, Nominatim, Open-Meteo y teselas de OSM).
+      ws://localhost:* es para la recarga del servidor de desarrollo.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://fhbsadhjdjdromtyxhxf.supabase.co; font-src 'self'; connect-src 'self' data: blob: https://fhbsadhjdjdromtyxhxf.supabase.co https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://nominatim.openstreetmap.org https://api.open-meteo.com ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f7f6f2" />
     <meta

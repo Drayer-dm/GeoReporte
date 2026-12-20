@@ -28,3 +28,36 @@ ion-item .gr-cat {
   font-size: var(--gr-text-md);
   color: var(--gr-ink);
 }
+
+.menu-user {
+  display: flex;
+  align-items: center;
+  gap: var(--gr-space-3);
+  padding: var(--gr-space-3) var(--gr-space-4);
+  border-bottom: 1px solid var(--gr-hairline);
+}
+
+.menu-user__icon {
+  flex: none;
+  font-size: 36px;
+  color: var(--gr-ink);
+}
+
+.menu-user__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menu-user__name {
+  font-weight: var(--gr-weight-bold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-user__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

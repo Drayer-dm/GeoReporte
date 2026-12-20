@@ -157,7 +157,7 @@
         <div class="peek-bar">
           <div class="peek-bar__text">
             <p class="gr-overline">Ficha del reporte</p>
-            <p class="peek-bar__folio gr-mono">#{{ r.folio }}</p>
+            <p class="peek-bar__folio gr-mono">{{ formatFolio(r.folio) }}</p>
           </div>
           <button type="button" class="peek-close" aria-label="Cerrar ficha" (click)="closeDetail()">
             <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
@@ -204,8 +204,8 @@
             <span class="gr-dot gr-dot--pending"></span>
             <span class="gr-mono">{{ connectivity.queueCount() }}</span> por enviar } @else {
             <span class="gr-dot gr-dot--ok"></span>
-            Sincronizado · <span class="gr-mono">{{ lastSyncText() }}</span>
-            }
+            @if (connectivity.lastSync()) { Sincronizado · <span class="gr-mono">{{ lastSyncText() }}</span> } @else {
+            {{ lastSyncText() }} } }
           </p>
         </div>
         }
@@ -221,7 +221,13 @@
           (saved)="onSaved($event)"
         ></gr-quick-report>
         } @else if (sheetSnap() === 'full' && store.selected(); as r) {
-        <gr-report-detail class="sheet-detail" [report]="r" [retrying]="store.isRetrying(r.id)" (retry)="retry(r.id)">
+        <gr-report-detail
+          class="sheet-detail"
+          [report]="r"
+          [foreign]="!store.isMine(r)"
+          [retrying]="store.isRetrying(r.id)"
+          (retry)="retry(r.id)"
+        >
           <ion-button detailActions fill="outline" [routerLink]="['/reporte', r.id]">
             <ion-icon slot="start" name="document-text-outline" aria-hidden="true"></ion-icon>
             Abrir ficha
