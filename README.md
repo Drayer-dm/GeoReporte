@@ -43,6 +43,8 @@ Examen Final IF206IINF · Desarrollo de Aplicaciones Móviles · Instituto Profe
 
    `.env` no se sube a git. El script `scripts/generar-env.mjs` genera con él `src/environments/env.generated.ts` (que tampoco se versiona) y se niega a usar una clave secreta de Supabase. Se ejecuta solo con `npm start`, `npm run build`, `npm run test:unit` e `ionic serve`; a mano, con `npm run env`.
 
+   > **Para la evaluación:** el `.zip` de entrega ya incluye el `.env` con los valores del proyecto. Son claves públicas de cliente, que de todos modos viajan dentro de la app; la protección de los datos está en las reglas RLS del servidor. Con ese `.zip` basta con `npm install` e `ionic serve`; este paso 2 no hace falta.
+
 ## Ejecutar en el navegador
 
 ```bash
@@ -82,6 +84,14 @@ npm run test:unit
 ```bash
 npm run lint
 ```
+
+## Empaquetar para la entrega
+
+```bash
+npm run empaquetar
+```
+
+Crea `../EX_PROYECTO_DURAN_DRAYER.zip`, junto a la carpeta del proyecto. Solo incluye los archivos que git no ignora, más el `.env`. Quedan fuera `node_modules/`, `.angular/`, `www/`, `dist/`, `.gradle/` y `android/app/build/`, y el script comprueba que no se haya colado ninguna de esas carpetas.
 
 ## APIs utilizadas
 
