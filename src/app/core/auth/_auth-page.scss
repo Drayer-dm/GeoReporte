@@ -108,3 +108,35 @@ ion-content {
   font-weight: var(--gr-weight-bold);
   text-decoration: underline;
 }
+
+/* línea legal bajo el botón principal (login) y enlace dentro del texto del registro */
+.auth-legal {
+  margin: 0;
+  text-align: center;
+}
+
+.auth-legal a,
+.auth-terms a {
+  display: inline-block;
+  padding-block: var(--gr-space-2);
+  font-weight: var(--gr-weight-bold);
+  color: var(--gr-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-legal a:focus-visible,
+.auth-terms a:focus-visible {
+  outline: none;
+  box-shadow: var(--gr-focus-ring);
+}
+
+/* casilla de términos: fila de al menos 44 px y texto que baja de línea */
+.auth-terms {
+  --size: 24px;
+  min-height: var(--gr-touch-min);
+  font-size: var(--gr-text-sm);
+  line-height: var(--gr-leading-normal);
+  color: var(--gr-ink);
+  white-space: normal;
+}

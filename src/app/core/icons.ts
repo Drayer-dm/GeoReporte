@@ -60,6 +60,7 @@ import {
   thermometerOutline,
   speedometerOutline,
   moonOutline,
+  shieldCheckmarkOutline,
 } from 'ionicons/icons';
 
 export function registerIcons(): void {
@@ -124,5 +125,6 @@ export function registerIcons(): void {
     'thermometer-outline': thermometerOutline,
     'speedometer-outline': speedometerOutline,
     'moon-outline': moonOutline,
+    'shield-checkmark-outline': shieldCheckmarkOutline,
   });
 }

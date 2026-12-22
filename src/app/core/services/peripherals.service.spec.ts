@@ -14,6 +14,7 @@ import { NetworkStatus } from '../state/network-status';
 
 import { FeedbackService } from './feedback.service';
 import { PeripheralsService } from './peripherals.service';
+import { PermissionPrimerService } from './permission-primer.service';
 
 vi.mock('@capacitor/camera', () => ({
   Camera: {
@@ -46,6 +47,7 @@ const fix = (accuracy: number) =>
 
 describe('PeripheralsService', () => {
   let service: PeripheralsService;
+  const explainOnce = vi.fn();
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -78,14 +80,40 @@ describe('PeripheralsService', () => {
           },
         },
         { provide: FeedbackService, useValue: { ok: vi.fn(), pending: vi.fn(), error: vi.fn(), info: vi.fn() } },
+        { provide: PermissionPrimerService, useValue: { explainOnce } },
       ],
     });
+    explainOnce.mockResolvedValue(undefined);
     service = TestBed.inject(PeripheralsService);
   });
 
   afterEach(() => vi.unstubAllGlobals());
 
   describe('cámara', () => {
+    it('avisa antes de pedir el permiso solo si está sin decidir', async () => {
+      const order: string[] = [];
+      explainOnce.mockImplementation(() => {
+        order.push('aviso');
+        return Promise.resolve();
+      });
+      vi.mocked(Camera.checkPermissions).mockResolvedValue(permissions('prompt'));
+      vi.mocked(Camera.requestPermissions).mockImplementation(() => {
+        order.push('sistema');
+        return Promise.resolve(permissions('denied'));
+      });
+      await service.takeEvidencePhoto('camera');
+      expect(explainOnce).toHaveBeenCalledWith('camera');
+      expect(order).toEqual(['aviso', 'sistema']);
+
+      explainOnce.mockClear();
+      vi.mocked(Camera.checkPermissions).mockResolvedValue(permissions('denied'));
+      await service.takeEvidencePhoto('camera');
+      vi.mocked(Camera.checkPermissions).mockRejectedValue(new Error('no implementado'));
+      vi.mocked(Camera.takePhoto).mockResolvedValue({ webPath: 'blob:x', saved: false, type: 0 } as never);
+      await service.takeEvidencePhoto('camera');
+      expect(explainOnce).not.toHaveBeenCalled();
+    });
+
     it('permiso denegado tras pedirlo devuelve denied y no abre la cámara', async () => {
       vi.mocked(Camera.checkPermissions).mockResolvedValue(permissions('prompt'));
       vi.mocked(Camera.requestPermissions).mockResolvedValue(permissions('denied'));
@@ -212,6 +240,23 @@ describe('PeripheralsService', () => {
   });
 
   describe('ubicación', () => {
+    it('avisa antes de pedir el permiso solo si está sin decidir', async () => {
+      vi.mocked(Geolocation.checkPermissions).mockResolvedValue(geoPermissions('prompt'));
+      vi.mocked(Geolocation.requestPermissions).mockResolvedValue(geoPermissions('denied'));
+      await service.getPosition();
+      expect(explainOnce).toHaveBeenCalledWith('location');
+      expect(explainOnce.mock.invocationCallOrder[0]).toBeLessThan(
+        vi.mocked(Geolocation.requestPermissions).mock.invocationCallOrder[0],
+      );
+
+      explainOnce.mockClear();
+      vi.mocked(Geolocation.checkPermissions).mockResolvedValue(geoPermissions('denied'));
+      await service.getPosition();
+      vi.mocked(Geolocation.checkPermissions).mockRejectedValue(new Error('no implementado'));
+      await service.getPosition();
+      expect(explainOnce).not.toHaveBeenCalled();
+    });
+
     it('permiso denegado devuelve denied', async () => {
       vi.mocked(Geolocation.checkPermissions).mockResolvedValue(geoPermissions('prompt'));
       vi.mocked(Geolocation.requestPermissions).mockResolvedValue(geoPermissions('denied'));

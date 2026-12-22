@@ -11,6 +11,7 @@ import { NetworkStatus } from '../state/network-status';
 import { formatSentCount } from '../utils/format';
 
 import { FeedbackService } from './feedback.service';
+import { PermissionPrimerService } from './permission-primer.service';
 
 export type PhotoSource = 'camera' | 'gallery';
 
@@ -106,6 +107,7 @@ export class PeripheralsService {
   private readonly network = inject(NetworkStatus);
   private readonly connectivity = inject(ConnectivityStore);
   private readonly feedback = inject(FeedbackService);
+  private readonly primer = inject(PermissionPrimerService);
 
   /** Última posición GPS buena. Para usarla como respaldo, mejor `freshLastPosition()`. */
   readonly lastPosition = signal<LastPosition | null>(null);
@@ -189,6 +191,8 @@ export class PeripheralsService {
     try {
       let state = await Camera.checkPermissions();
       if (state.camera === 'prompt' || state.camera === 'prompt-with-rationale') {
+        // Aviso previo, solo con el permiso sin decidir. Si checkPermissions falla (web) ni se llega aquí.
+        await this.primer.explainOnce('camera');
         state = await Camera.requestPermissions({ permissions: ['camera'] });
       }
       return state.camera === 'denied' ? 'denied' : 'granted';
@@ -320,6 +324,8 @@ export class PeripheralsService {
     try {
       let state = await Geolocation.checkPermissions();
       if (!isGranted(state) && (isPrompt(state.location) || isPrompt(state.coarseLocation))) {
+        // Aviso previo, solo con el permiso sin decidir. Si checkPermissions falla (web) ni se llega aquí.
+        await this.primer.explainOnce('location');
         state = await Geolocation.requestPermissions({ permissions: ['location'] });
       }
       if (!isGranted(state)) {

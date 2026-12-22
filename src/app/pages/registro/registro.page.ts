@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonIcon, IonInput, IonSpinner } from '@ionic/angular';
+import { IonButton, IonCheckbox, IonContent, IonIcon, IonInput, IonSpinner } from '@ionic/angular';
 
 import { authErrorMessage } from '../../core/auth/auth-errors';
 import { FirebaseAuthService } from '../../core/auth/firebase-auth.service';
@@ -14,7 +14,7 @@ import { NetworkStatus } from '../../core/state/network-status';
   selector: 'gr-registro',
   templateUrl: 'registro.page.html',
   styleUrl: 'registro.page.scss',
-  imports: [ReactiveFormsModule, RouterLink, IonButton, IonContent, IonIcon, IonInput, IonSpinner],
+  imports: [ReactiveFormsModule, RouterLink, IonButton, IonCheckbox, IonContent, IonIcon, IonInput, IonSpinner],
 })
 export class RegistroPage {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -30,6 +30,7 @@ export class RegistroPage {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, passwordStrength]],
       confirm: ['', [Validators.required]],
+      acceptTerms: [false, [Validators.requiredTrue]],
     },
     { validators: passwordsMatch },
   );

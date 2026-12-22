@@ -81,6 +81,19 @@
         [class.ion-touched]="form.controls.confirm.touched"
       ></ion-input>
 
+      <ion-checkbox
+        class="auth-terms"
+        formControlName="acceptTerms"
+        labelPlacement="end"
+        justify="start"
+        alignment="start"
+        errorText="Debes aceptar los términos para crear la cuenta"
+        aria-label="Acepto los Términos y la Política de privacidad"
+      >
+        Acepto los
+        <a routerLink="/terminos" (click)="$event.stopPropagation()">Términos y la Política de privacidad</a>
+      </ion-checkbox>
+
       @if (serverError(); as msg) {
       <p class="auth-error" role="alert">
         <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>

@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" aria-label="Volver" (click)="back()">
+        <ion-icon slot="icon-only" name="arrow-back-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Términos y privacidad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="terms">
+    <header class="terms-head">
+      <span class="terms-seal" aria-hidden="true"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
+      <h1 class="gr-title-xl">Términos y privacidad</h1>
+      <p class="gr-body terms-intro">{{ intro }}</p>
+    </header>
+
+    <nav class="terms-index" aria-labelledby="terms-index-title">
+      <p id="terms-index-title" class="gr-overline">En esta página</p>
+      <ol>
+        @for (s of sections; track s.id; let i = $index) {
+        <li>
+          <a [href]="'#terminos-' + s.id" (click)="goTo($event, s.id)">
+            <span class="gr-mono terms-index__n">{{ i + 1 }}</span>
+            {{ s.title }}
+          </a>
+        </li>
+        }
+      </ol>
+    </nav>
+
+    @for (s of sections; track s.id; let i = $index) {
+    <section
+      class="terms-section"
+      [id]="'terminos-' + s.id"
+      tabindex="-1"
+      [attr.aria-labelledby]="'terminos-t-' + s.id"
+    >
+      <h2 class="gr-title terms-section__title" [id]="'terminos-t-' + s.id">
+        <span class="gr-mono terms-section__n" aria-hidden="true">{{ i + 1 }}.</span>
+        {{ s.title }}
+      </h2>
+      @for (p of s.paragraphs ?? []; track $index) {
+      <p class="gr-body terms-p">{{ p }}</p>
+      } @if (s.items?.length) {
+      <ul class="terms-list">
+        @for (item of s.items; track $index) {
+        <li class="gr-body">{{ item }}</li>
+        }
+      </ul>
+      }
+    </section>
+    }
+
+    <footer class="terms-foot">
+      <p class="gr-mono gr-meta terms-version">Versión {{ version }} · {{ updated }}</p>
+      <p class="gr-meta">{{ disclaimer }}</p>
+    </footer>
+  </main>
+</ion-content>

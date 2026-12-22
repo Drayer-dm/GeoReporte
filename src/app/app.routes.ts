@@ -15,6 +15,11 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
+    // pública a propósito (sin guard): se abre desde el registro, antes de tener sesión
+    path: 'terminos',
+    loadComponent: () => import('./pages/terminos/terminos.page').then((m) => m.TerminosPage),
+  },
+  {
     path: 'tabs',
     canActivate: [authGuard],
     loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),

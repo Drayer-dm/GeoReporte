@@ -83,6 +83,12 @@
           </ion-item>
         </ion-menu-toggle>
         <ion-menu-toggle [autoHide]="false">
+          <ion-item button detail="false" routerLink="/terminos">
+            <ion-icon slot="start" name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+            <ion-label>Términos y privacidad</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle [autoHide]="false">
           <ion-item button detail="false" (click)="showAbout()">
             <ion-label>Acerca de GeoReporte</ion-label>
           </ion-item>
