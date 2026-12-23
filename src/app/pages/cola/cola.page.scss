@@ -5,11 +5,11 @@
   padding: var(--gr-space-4) var(--gr-page-pad);
 }
 
-.summary__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gr-space-2);
+/* ion-grid sin su margen propio: el espaciado lo pone .summary */
+.summary__grid {
+  --ion-grid-padding: 0;
+  --ion-grid-column-padding: 0;
+  width: 100%;
 }
 
 .summary__count {
@@ -31,8 +31,14 @@
   padding: 0 var(--gr-page-pad) var(--gr-space-4);
 }
 
+/* ion-card con el estilo de tarjeta propio: sin margen, sombra ni recorte del anillo de foco */
 .card {
   position: relative;
+  margin: 0;
+  overflow: visible;
+  contain: none;
+  font-size: inherit;
+  box-shadow: none;
 }
 
 .card__link {

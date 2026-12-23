@@ -93,10 +93,12 @@
     </div>
   </dl>
 
-  <section class="detail__desc">
-    <h3 class="gr-overline">Descripción</h3>
-    <p class="gr-body">{{ report().description }}</p>
-  </section>
+  @if (report().description) {
+    <section class="detail__desc">
+      <h3 class="gr-overline">Descripción</h3>
+      <p class="gr-body">{{ report().description }}</p>
+    </section>
+  }
 
   @if (foreign()) {
     <p class="gr-meta detail__foreign">

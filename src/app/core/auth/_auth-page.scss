@@ -117,8 +117,9 @@ ion-content {
 
 .auth-legal a,
 .auth-terms a {
-  display: inline-block;
-  padding-block: var(--gr-space-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--gr-touch-min);
   font-weight: var(--gr-weight-bold);
   color: var(--gr-ink);
   text-decoration: underline;

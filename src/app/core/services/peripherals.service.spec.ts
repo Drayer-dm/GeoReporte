@@ -123,6 +123,15 @@ describe('PeripheralsService', () => {
       expect(Camera.takePhoto).not.toHaveBeenCalled();
     });
 
+    it('el primer «No permitir» de Android (prompt-with-rationale) cuenta como denegado', async () => {
+      vi.mocked(Camera.checkPermissions).mockResolvedValue(permissions('prompt'));
+      vi.mocked(Camera.requestPermissions).mockResolvedValue(permissions('prompt-with-rationale'));
+
+      expect(await service.takeEvidencePhoto('camera')).toEqual({ status: 'denied' });
+      expect(Camera.requestPermissions).toHaveBeenCalledTimes(1);
+      expect(Camera.takePhoto).not.toHaveBeenCalled();
+    });
+
     it('la cancelación del usuario (código nativo o texto web) devuelve cancelled', async () => {
       vi.mocked(Camera.checkPermissions).mockResolvedValue(permissions('granted'));
       vi.mocked(Camera.takePhoto).mockRejectedValueOnce({ code: 'OS-PLUG-CAMR-0006', message: 'canceled' });
@@ -189,6 +198,59 @@ describe('PeripheralsService', () => {
       } as never);
       expect(await service.takeEvidencePhoto('camera')).toMatchObject({ status: 'ok', sizeBytes: 0, width: 1280 });
       expect(fetch).not.toHaveBeenCalled();
+    });
+
+    describe('foto más grande que el límite', () => {
+      const small = new Blob(['x'.repeat(400)], { type: 'image/jpeg' });
+      const close = vi.fn();
+      const drawImage = vi.fn();
+      const revoke = vi.fn();
+      const toBlob = vi.fn();
+
+      beforeEach(() => {
+        toBlob.mockImplementation((done: BlobCallback) => done(small));
+        vi.stubGlobal(
+          'createImageBitmap',
+          vi.fn(() => Promise.resolve({ width: 1440, height: 1920, close })),
+        );
+        vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:reducida'), revokeObjectURL: revoke });
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as never);
+        vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(toBlob);
+        vi.mocked(Camera.checkPermissions).mockResolvedValue(permissions('granted'));
+        vi.mocked(Camera.takePhoto).mockResolvedValue({
+          webPath: 'https://localhost/_capacitor_file_/foto.jpg',
+          saved: false,
+          type: 0,
+          metadata: { size: 64_000, resolution: '1920x1440', format: 'jpeg' },
+        } as never);
+      });
+
+      afterEach(() => vi.restoreAllMocks());
+
+      it('la reduce a 1280 px de lado mayor, sin deformarla', async () => {
+        expect(await service.takeEvidencePhoto('camera')).toEqual({
+          status: 'ok',
+          webPath: 'blob:reducida',
+          width: 960,
+          height: 1280,
+          sizeBytes: 400,
+        });
+        expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 960, 1280);
+        expect(toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.7);
+        expect(close).toHaveBeenCalled();
+      });
+
+      it('si no se puede reducir conserva la original', async () => {
+        toBlob.mockImplementation((done: BlobCallback) => done(null));
+        expect(await service.takeEvidencePhoto('camera')).toEqual({
+          status: 'ok',
+          webPath: 'https://localhost/_capacitor_file_/foto.jpg',
+          width: 1920,
+          height: 1440,
+          sizeBytes: 64_000,
+        });
+        expect(revoke).not.toHaveBeenCalled();
+      });
     });
 
     it('releasePhoto revoca solo URLs blob', () => {

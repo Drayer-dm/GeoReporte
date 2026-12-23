@@ -8,6 +8,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 
 import { ConnectivityStore } from '../state/connectivity.store';
 import { NetworkStatus } from '../state/network-status';
+import { localPhotoToBlob, shrinkPhoto } from '../storage/photo-codec';
 import { formatSentCount } from '../utils/format';
 
 import { FeedbackService } from './feedback.service';
@@ -97,6 +98,10 @@ function parseResolution(resolution: string | undefined): { width: number; heigh
   return m ? { width: Number(m[1]), height: Number(m[2]) } : null;
 }
 
+/** Rutas que se pueden leer sin salir a la red: blob o archivo de Capacitor. */
+const isLocalPhoto = (webPath: string): boolean =>
+  webPath.startsWith('blob:') || webPath.includes('/_capacitor_file_/');
+
 /**
  * Fachada única de los periféricos (cámara, GPS, red, vibración, barra de estado).
  * Los componentes no importan plugins de Capacitor: pasan por aquí. Ningún método lanza
@@ -172,11 +177,11 @@ export class PeripheralsService {
   }
 
   /**
-   * Libera la memoria de una foto descartada. Solo la web crea URLs `blob:`; en nativo las fotos son
-   * archivos de la caché privada de la app y el sistema las limpia.
+   * Libera la memoria de una foto descartada. Solo las URLs `blob:` (fotos reducidas y capturas web)
+   * ocupan memoria; los archivos de la cámara nativa están en la caché de la app y el sistema los limpia.
    */
   releasePhoto(webPath?: string): void {
-    if (!webPath || Capacitor.isNativePlatform() || !webPath.startsWith('blob:')) {
+    if (!webPath?.startsWith('blob:')) {
       return;
     }
     try {
@@ -195,7 +200,9 @@ export class PeripheralsService {
         await this.primer.explainOnce('camera');
         state = await Camera.requestPermissions({ permissions: ['camera'] });
       }
-      return state.camera === 'denied' ? 'denied' : 'granted';
+      // Tras un primer «No permitir» Android responde 'prompt-with-rationale', no 'denied': seguir adelante
+      // haría que el plugin mostrara el diálogo otra vez. Solo cuenta el permiso realmente concedido.
+      return state.camera === 'granted' || state.camera === 'limited' ? 'granted' : 'denied';
     } catch {
       return 'granted';
     }
@@ -226,12 +233,45 @@ export class PeripheralsService {
       return { status: 'unavailable', reason: 'La foto no devolvió una ruta' };
     }
     const resolution = parseResolution(media.metadata?.resolution);
+    if (!resolution || Math.max(resolution.width, resolution.height) > PHOTO_MAX_SIDE_PX) {
+      const reduced = await this.reducePhoto(webPath);
+      if (reduced) {
+        return reduced;
+      }
+    }
     const metaSize = media.metadata?.size;
     const [size, bytes] = await Promise.all([
       resolution ?? this.measureImage(webPath),
       typeof metaSize === 'number' && metaSize > 0 ? metaSize : this.measureBytes(webPath),
     ]);
     return { status: 'ok', webPath, width: size.width, height: size.height, sizeBytes: bytes };
+  }
+
+  /**
+   * Aplica el límite de tamaño en la app: en Android el plugin ignora `targetWidth`/`targetHeight` al
+   * tomar la foto. Devuelve null si la foto ya cabe o no se puede reducir (se usa la original).
+   */
+  private async reducePhoto(webPath: string): Promise<PhotoResult | null> {
+    if (!isLocalPhoto(webPath)) {
+      return null;
+    }
+    try {
+      const photo = await shrinkPhoto(await localPhotoToBlob(webPath), PHOTO_MAX_SIDE_PX, PHOTO_QUALITY / 100);
+      if (!photo) {
+        return null;
+      }
+      const reducedPath = URL.createObjectURL(photo.blob);
+      this.releasePhoto(webPath);
+      return {
+        status: 'ok',
+        webPath: reducedPath,
+        width: photo.width,
+        height: photo.height,
+        sizeBytes: photo.blob.size,
+      };
+    } catch {
+      return null;
+    }
   }
 
   /** Ancho y alto cargando la imagen. Si falla, 0×0. */
@@ -258,7 +298,7 @@ export class PeripheralsService {
 
   /** Peso en bytes con fetch, solo para rutas locales (blob o archivo de Capacitor). Si falla, 0. */
   private async measureBytes(webPath: string): Promise<number> {
-    if (!webPath.startsWith('blob:') && !webPath.includes('/_capacitor_file_/')) {
+    if (!isLocalPhoto(webPath)) {
       return 0;
     }
     try {

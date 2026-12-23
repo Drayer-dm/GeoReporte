@@ -1,8 +1,8 @@
 {
   "name": "GeoReporte",
   "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "author": "Drayer-dm",
+  "homepage": "https://github.com/Drayer-dm/GeoReporte",
   "scripts": {
     "ng": "ng",
     "env": "node scripts/generar-env.mjs",
@@ -14,7 +14,7 @@
     "watch": "ng build --watch --configuration development",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
-    "empaquetar": "bash scripts/empaquetar.sh",
+    "empaquetar": "node scripts/empaquetar.mjs",
     "eslint": "ng lint --max-warnings 0",
     "prettier": "prettier \"**/*.{ts,html}\"",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
@@ -75,5 +75,5 @@
     "vitest": "^5.1.0"
   },
   "prettier": "@ionic/prettier-config",
-  "description": "An Ionic project"
+  "description": "App móvil híbrida (Ionic + Capacitor) para reportar y consultar incidencias urbanas"
 }

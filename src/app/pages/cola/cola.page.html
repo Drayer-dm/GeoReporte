@@ -13,20 +13,22 @@
   </ion-refresher>
 
   <div #summary id="cola-summary" class="summary" tabindex="-1">
-    <div class="summary__row">
-      <span class="summary__count">
-        <span class="gr-title-xl gr-mono">{{ connectivity.queueCount() }}</span>
-        <span class="gr-body">por enviar</span>
-      </span>
-      <span class="summary__state">
-        <span
-          class="gr-dot"
-          [class.gr-dot--ok]="connectivity.online()"
-          [class.gr-dot--pending]="!connectivity.online()"
-        ></span>
-        <span class="gr-meta">{{ connectivity.online() ? 'En línea' : 'Sin conexión' }}</span>
-      </span>
-    </div>
+    <ion-grid class="summary__grid">
+      <ion-row class="ion-align-items-center">
+        <ion-col class="summary__count">
+          <span class="gr-title-xl gr-mono">{{ connectivity.queueCount() }}</span>
+          <span class="gr-body">por enviar</span>
+        </ion-col>
+        <ion-col size="auto" class="summary__state">
+          <span
+            class="gr-dot"
+            [class.gr-dot--ok]="connectivity.online()"
+            [class.gr-dot--pending]="!connectivity.online()"
+          ></span>
+          <span class="gr-meta">{{ connectivity.online() ? 'En línea' : 'Sin conexión' }}</span>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
     <ion-button expand="block" [disabled]="!connectivity.canSync()" (click)="sync()">
       @if (connectivity.syncing()) {
       <ion-spinner slot="start" name="crescent"></ion-spinner>
@@ -50,7 +52,7 @@
   } @else {
   <div class="cards">
     @for (e of connectivity.queue(); track e.id) { @let r = e.report;
-    <article class="gr-card card" [class.gr-card--pending]="e.sync === 'pendiente'">
+    <ion-card role="article" class="gr-card card" [class.gr-card--pending]="e.sync === 'pendiente'">
       <div class="card__top">
         <span class="gr-mono gr-meta">{{ formatFolio(r.folio) }}</span>
         <span class="gr-meta">{{ formatRelative(r.createdAt) }}</span>
@@ -93,7 +95,7 @@
       } @else if (e.sync === 'pendiente') {
       <p class="gr-meta card__hint">{{ connectivity.online() ? 'Listo para enviar' : 'Esperando señal' }}</p>
       }
-    </article>
+    </ion-card>
     }
   </div>
   }

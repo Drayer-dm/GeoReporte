@@ -139,6 +139,8 @@ export class ReportsStore {
   readonly query = signal('');
   readonly statusFilter = signal<ReportStatus[]>([...ALL_STATUSES]);
   readonly selectedId = signal<string | null>(null);
+  /** Otra pantalla pidió crear un reporte: MapaPage abre el formulario al entrar y lo vuelve a false. */
+  readonly newReportRequested = signal(false);
   /** Plaza de Armas simulada como respaldo hasta que llega el GPS (o si no hay permiso). */
   readonly userPosition = signal<UserPosition>({ ...MOCK_USER_POSITION, accuracyM: FALLBACK_ACCURACY_M });
   /** Centro visible del mapa (lo actualiza MapaPage en moveend); respaldo de ubicación del formulario. */

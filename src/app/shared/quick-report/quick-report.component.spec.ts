@@ -195,6 +195,24 @@ describe('QuickReportComponent', () => {
     expect(c.location()).toMatchObject({ status: 'fallback', source: 'mapCenter', lat: 3, lng: 4 });
   });
 
+  it('sin categoría, el primer envío ya desplaza hasta el mensaje de error', async () => {
+    peripherals.takeEvidencePhoto.mockResolvedValue({ status: 'cancelled' });
+    peripherals.getPosition.mockResolvedValue(positionOk);
+    const { fixture } = create();
+    await fixture.whenStable();
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element): void {
+      scrolled.push(this.textContent.trim());
+    };
+    try {
+      (fixture.nativeElement as HTMLElement).querySelector('form')?.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      expect(scrolled).toEqual(['Elige una categoría para enviar']);
+    } finally {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
+  });
+
   it('envía address, tempC y weatherCode al store al guardar', async () => {
     peripherals.takeEvidencePhoto.mockResolvedValue({ status: 'cancelled' });
     peripherals.getPosition.mockResolvedValue(positionOk);

@@ -45,10 +45,13 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
+    <!-- Cámara (@capacitor/camera): foto de evidencia. Al declararlo, Android exige concederlo en
+         tiempo de ejecución: PeripheralsService hace checkPermissions → requestPermissions y, si se
+         deniega, ofrece la galería. No se guarda en la galería (saveToGallery: false). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Hardware opcional: la app se instala igual en equipos sin GPS o sin cámara
-         y degrada de forma controlada (ubicación aproximada / elegir de la galería).
-         La cámara no necesita permiso propio: @capacitor/camera usa el intent del
-         sistema y no guardamos en la galería (saveToGallery: false). -->
+         y degrada de forma controlada (ubicación aproximada / elegir de la galería). -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

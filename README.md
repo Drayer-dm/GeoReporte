@@ -85,6 +85,22 @@ npm run test:unit
 npm run lint
 ```
 
+Pruebas de extremo a extremo con Playwright (la primera vez hay que descargar su navegador):
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run test:e2e
+```
+
+Prueba instrumentada, con un emulador o dispositivo conectado:
+
+```bash
+cd android && ./gradlew connectedDebugAndroidTest
+```
+
 ## Empaquetar para la entrega
 
 ```bash
@@ -167,7 +183,8 @@ src/app/
 ├── pages/         login, registro, mapa, reportes, cola, detalle, edición, guía visual
 └── shared/        panel inferior, formulario de reporte, ficha, filas y chips
 supabase/          migraciones SQL y datos de ejemplo
-scripts/           generador del entorno desde .env
+scripts/           generador del entorno desde .env y empaquetado de la entrega
+e2e/               pruebas de extremo a extremo (Playwright)
 ```
 
 ## Créditos

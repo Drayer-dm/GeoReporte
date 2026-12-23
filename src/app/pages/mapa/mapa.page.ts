@@ -199,6 +199,10 @@ export class MapaPage {
       this.firstEnterDone = true;
       void this.locateOnEnter();
     }
+    if (this.store.newReportRequested()) {
+      this.store.newReportRequested.set(false);
+      this.report();
+    }
   }
 
   /** Al entrar solo localiza si el permiso ya está concedido; si no, se pedirá en contexto al tocar un botón. */

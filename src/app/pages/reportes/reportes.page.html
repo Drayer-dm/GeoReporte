@@ -29,11 +29,12 @@
     </ion-segment>
   </div>
 
+  @if (store.reports().length > 0) {
   <p class="gr-overline summary">
-    <span class="gr-mono">{{ store.withDistance().length }}</span> incidencias · por cercanía
+    <span class="gr-mono">{{ store.withDistance().length }}</span>
+    {{ store.withDistance().length === 1 ? 'incidencia' : 'incidencias' }} · por cercanía
   </p>
-
-  @if (store.loading()) {
+  } @if (store.loading()) {
   <ion-list>
     @for (n of placeholders; track n) {
     <ion-item>
@@ -45,6 +46,26 @@
     </ion-item>
     }
   </ion-list>
+  } @else if (store.reports().length === 0 && store.error()) {
+  <div class="gr-empty" role="alert">
+    <ion-icon class="gr-empty__icon" name="cloud-offline-outline"></ion-icon>
+    <h2 class="gr-empty__title">No pudimos cargar los reportes</h2>
+    <p class="gr-empty__text">{{ store.error() }}</p>
+    <ion-button class="gr-empty__action" fill="outline" (click)="store.load()">
+      <ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>
+      Reintentar
+    </ion-button>
+  </div>
+  } @else if (store.reports().length === 0) {
+  <div class="gr-empty">
+    <ion-icon class="gr-empty__icon" name="document-text-outline"></ion-icon>
+    <h2 class="gr-empty__title">Aún no hay reportes</h2>
+    <p class="gr-empty__text">Cuando alguien reporte una incidencia aparecerá aquí.</p>
+    <ion-button class="gr-empty__action" (click)="createFirst()">
+      <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+      Crear primer reporte
+    </ion-button>
+  </div>
   } @else if (store.withDistance().length === 0) {
   <div class="gr-empty">
     <ion-icon class="gr-empty__icon" name="document-text-outline"></ion-icon>

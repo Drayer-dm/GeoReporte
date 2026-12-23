@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -6,6 +7,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   type OnInit,
   output,
@@ -91,8 +93,8 @@ const ACCURACY_GOOD_M = 20;
 const ACCURACY_FAIR_M = 100;
 
 /**
- * Formulario de «reporte rápido». Foto y GPS son reales (vía PeripheralsService);
- * el envío sigue simulado hasta conectar la API.
+ * Formulario de «reporte rápido», para crear y editar. La foto y el GPS llegan de PeripheralsService;
+ * el envío va por ReportsStore: a la API REST con red, o a la cola persistente sin ella.
  */
 @Component({
   selector: 'gr-quick-report',
@@ -118,6 +120,7 @@ export class QuickReportComponent implements OnInit {
   private readonly store = inject(ReportsStore);
   private readonly feedback = inject(FeedbackService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly peripherals = inject(PeripheralsService);
   private readonly geocoding = inject(GeocodingService);
   private readonly weather = inject(WeatherService);
@@ -511,8 +514,15 @@ export class QuickReportComponent implements OnInit {
       void this.peripherals.warning();
       this.form.markAllAsTouched();
       this.form.updateValueAndValidity();
-      queueMicrotask(() =>
-        this.host.nativeElement.querySelector('.field-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      // El mensaje aparece en el siguiente dibujado: buscarlo antes lo dejaría oculto bajo el pie fijo.
+      afterNextRender(
+        {
+          read: () =>
+            this.host.nativeElement
+              .querySelector('.field-error')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+        },
+        { injector: this.injector },
       );
       return;
     }

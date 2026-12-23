@@ -1,0 +1,5 @@
+# Texto siempre con saltos LF: en Windows evita falsos avisos de Prettier y un gradlew roto en Linux/Mac.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary

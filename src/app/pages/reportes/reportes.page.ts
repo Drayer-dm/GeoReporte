@@ -87,6 +87,12 @@ export class ReportesPage {
     void this.router.navigate(['/reporte', id]);
   }
 
+  /** El formulario vive en el mapa: se cambia de pestaña y MapaPage lo abre al entrar. */
+  protected createFirst(): void {
+    this.store.newReportRequested.set(true);
+    void this.router.navigateByUrl('/tabs/mapa');
+  }
+
   protected onSearch(event: Event): void {
     this.store.query.set((event as CustomEvent<{ value?: string | null }>).detail.value ?? '');
   }

@@ -70,7 +70,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* La barra de pestañas ya cubre el área segura: sumarla aquí dejaba un hueco bajo los pies fijos. */
+  --gr-safe-bottom: 0px;
 }
 
 .sheet__body--hidden {
